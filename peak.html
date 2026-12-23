@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find the peak · Particle Model Lab</title>
+    <meta name="description" content="Find a particle yourself in 2000 real muon-pair events recorded by CMS at the LHC in 2010.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <nav>
+        <a href="./">Drop a particle</a>
+        <a href="peak.html" aria-current="page">Find the peak</a>
+      </nav>
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </header>
+    <main class="peak">
+      <section class="event" aria-label="One event">
+        <canvas id="detector"></canvas>
+        <p id="sum">Loading 2000 events…</p>
+        <div class="buttons">
+          <button type="button" id="one" disabled>Next event</button>
+          <button type="button" id="more" disabled>Add 100</button>
+          <button type="button" id="all" disabled>Add all</button>
+        </div>
+      </section>
+      <section class="plot">
+        <h2>Real collisions, CMS, 2010</h2>
+        <p>Each event holds two muons. If they came from one particle, their mass together is that particle's mass. Collect events, clean them, and look for a pile-up.</p>
+        <div class="chart"><canvas id="chart" role="img" aria-label="Histogram of muon pair masses from 2 to 5 GeV"></canvas><span id="tip" hidden></span></div>
+        <p id="count" aria-live="polite"></p>
+      </section>
+      <section class="cuts">
+        <h3>Clean the events</h3>
+        <fieldset>
+          <legend>Charges of the two muons</legend>
+          <label><input type="radio" name="charges" value="any" checked> any</label>
+          <label><input type="radio" name="charges" value="opposite"> opposite</label>
+          <label><input type="radio" name="charges" value="same"> same</label>
+        </fieldset>
+        <label><input type="checkbox" id="global"> Both muons tracked right through the muon chambers</label>
+        <label for="pt">Each muon's sideways momentum at least <output id="ptText">0.0 GeV</output></label>
+        <input type="range" id="pt" min="0" max="6" step="0.5" value="0">
+        <label>Bar width <select id="width"><option value="0.02">20 MeV</option><option value="0.05" selected>50 MeV</option><option value="0.1">100 MeV</option></select></label>
+      </section>
+      <section class="result">
+        <h3>Measure the peak</h3>
+        <p class="window">Window from <input type="number" id="from" min="2" max="5" step="0.01" aria-label="Window from, GeV"> to <input type="number" id="to" min="2" max="5" step="0.01" aria-label="Window to, GeV"> GeV</p>
+        <p id="result" aria-live="polite"></p>
+        <div id="candidates" hidden>
+          <p>Which particle is it?</p>
+          <div class="buttons" id="names"></div>
+          <p id="verdict" aria-live="polite"></p>
+        </div>
+        <details>
+          <summary>Why the cuts work</summary>
+          <p>A neutral particle must give opposite charges. Same-charge pairs are chance pairs, so they show what the background looks like.</p>
+          <p>Many particles can leave a hit that passes for a slow muon. Asking for a full track in the muon chambers throws out most of them, and some real muons with them.</p>
+          <p>You tuned the cuts while looking at the peak. Real analyses avoid that, because it can make a peak out of chance.</p>
+        </details>
+        <details>
+          <summary>Data, papers and limits</summary>
+          <p>Data: <a href="https://opendata.cern.ch/record/301">J/psi to two muons from 2010</a>, CMS, CERN Open Data, CC0. The file is used unchanged. CMS chose these events for teaching, with pair masses from 2 to 5 GeV; they do not suit a real measurement of rates.</p>
+          <p>Papers: discovery by <a href="https://doi.org/10.1103/PhysRevLett.33.1404">Aubert et al.</a> and <a href="https://doi.org/10.1103/PhysRevLett.33.1406">Augustin et al.</a>, 1974; <a href="https://arxiv.org/abs/1011.4193">the CMS measurement</a>; <a href="https://arxiv.org/abs/1206.4071">how CMS finds muons</a>. Masses: Particle Data Group, 2026.</p>
+          <p>The picture shows the detector along the beam. Many of these muons fly towards its ends, so short or curled tracks are normal. Your mass uncertainty covers counting only, not the calibration of the detector.</p>
+          <p><a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="src/peak.js"></script>
+  </body>
+</html>

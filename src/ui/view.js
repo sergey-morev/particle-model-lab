@@ -65,7 +65,7 @@ export function createView(canvas) {
 
     const age = still.matches ? Infinity : now - scene.born;
     const flying = age - scene.wait;
-    if (flying < 0) {
+    if (flying < 0 && scene.wait > 0) {
       const pulse = 7 + 2 * Math.sin(now / 90);
       ctx.beginPath();
       ctx.arc(X(0), Y(0), pulse, 0, 7);
@@ -77,7 +77,7 @@ export function createView(canvas) {
       frame = requestAnimationFrame(draw);
       return;
     }
-    const front = (flying / FLIGHT) * scene.longest;
+    const front = (Math.max(0, flying) / FLIGHT) * scene.longest;
     const labels = [];
     for (const t of scene.tracks) {
       if (t.kind === "neutrino" && !showInvisible) continue;
@@ -163,12 +163,13 @@ export function createView(canvas) {
   new ResizeObserver(redraw).observe(canvas);
 
   return {
+    // A track may bring its own stop, the radius in metres where it ends.
     // wait: how long the particle sits in the centre before it decays, in ms.
     show(event, wait, rng) {
       const reach = reachOf(event.id);
       const tracks = event.tracks.map((t) => {
         const { name, kind, charge } = species(t.id);
-        const stop = stopFor(kind, Math.hypot(t.p[1], t.p[2]), rng());
+        const stop = t.stop ? { r: t.stop, hit: null } : stopFor(kind, Math.hypot(t.p[1], t.p[2]), rng());
         const path = trace({ at: t.at, p: t.p, charge: charge / 3 }, Math.min(stop.r, reach * 1.5));
         const steps = path.points;
         const length = steps.length > 1 ? (steps.length - 1) * Math.hypot(steps[1][0] - steps[0][0], steps[1][1] - steps[0][1]) : 0;

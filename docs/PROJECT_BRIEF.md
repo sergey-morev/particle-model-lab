@@ -1,6 +1,6 @@
 # Project brief
 
-Status: v0.1. Source: Sergey's "PARTICLE SANDBOX — ideas v0.1", 23 Dec 2026.
+Status: two levels built. Source: Sergey's "PARTICLE SANDBOX — ideas v0.1", 23 Dec 2026.
 
 **Goal.** An interactive particle-physics sandbox on open data from accelerator experiments (CERN, Fermilab, KEK and others). A first-year student opens it and says "so that's how it works"; a PhD student finds a level that is hard. Every level names its paper and its dataset.
 
@@ -11,7 +11,8 @@ Status: v0.1. Source: Sergey's "PARTICLE SANDBOX — ideas v0.1", 23 Dec 2026.
 | Year 1 | Drops a particle from the Standard Model table and watches it live, decay and leave tracks | PDG 2026 |
 | Year 1 | Cloud chamber: reads charge and momentum off a curved track | to choose |
 | Year 1–2 | Second floor: builds mesons and baryons from quarks | PDG 2026 |
-| Year 2–3 | Finds the J/ψ, the Z and the Higgs as peaks in real events | CMS open data: records 301, 545, 5200, 5201. Small CSV files, CC0 |
+| Year 2–3 | Finds the J/ψ as a peak in real events: cleans them, measures the mass, names the particle. Built | CMS open data, record 301, CC0 |
+| Year 2–3 | The same with the Z and the Higgs | CMS open data, records 545, 5200, 5201. Small CSV files, CC0 |
 | Master's | Counts B⁺ against B⁻ in decays to three hadrons and finds where they differ | LHCb, CERN Open Data record 4900. 1.1 GB of ROOT files: needs a small extract made offline |
 | PhD | The 750 GeV bump: finds it, computes its significance, then adds the next year's data | ATLAS and CMS papers are listed; source of the numbers to choose |
 
@@ -30,6 +31,8 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 - H → WW*, ZZ*: one boson is off its mass shell; masses below 12 GeV are left out.
 - Jets: a toy after Field and Feynman (1978). D and B decays: a kaon and pions. Pictures, not predictions.
 - Higgs decays that nobody has measured one by one (12%) are drawn as two gluons and labelled so.
+- Peak level: background from two strips beside the window, with a correction for its slope; checked on made-up peaks. The uncertainty covers counting only.
+- The CMS file marks each pair GG or GT. We take GT to mean that the first muon is the global one; the momenta agree with that, the record does not say it.
 - The detector has the rough sizes and field of CMS. No energy loss, no endcaps.
 
 ## Code
