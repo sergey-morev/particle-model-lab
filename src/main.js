@@ -3,6 +3,7 @@ import { TILES } from "./data/table.js";
 import { chooseChannel, drop, meanLife } from "./physics/decay.js";
 import { makeRng } from "./physics/rng.js";
 import { facts, outcome, tally } from "./ui/panel.js";
+import { themeSwitch } from "./ui/theme.js";
 import { createView } from "./ui/view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -97,11 +98,5 @@ $("antimatter").addEventListener("change", (e) => {
   antimatter = e.target.checked;
   drawTable();
 });
-$("dark").checked = document.documentElement.dataset.theme === "dark";
-$("dark").addEventListener("change", (e) => {
-  const theme = e.target.checked ? "dark" : "light";
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem("pml-theme", theme); } catch { /* private mode: the choice lasts until reload */ }
-  view.retheme();
-});
+themeSwitch(view.retheme);
 drawTable();

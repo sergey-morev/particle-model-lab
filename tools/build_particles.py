@@ -21,6 +21,8 @@ PROPERTIES = {
     "t": ("Q007TP", None, "Q007W"),
     "pi+": ("S008M", "S008T", None), "pi0": ("S009M", "S009T", None), "K+": ("S010M", "S010T", None),
     "K0": ("S011M", None, None), "eta": ("S014M", None, None), "D+": ("S031M", None, None),
+    "phi": ("M004M", None, None), "J/psi": ("M070M", None, None), "psi(2S)": ("M071M", None, None),
+    "Upsilon(1S)": ("M049M", None, None),
     "D0": ("S032M", None, None), "B+": ("S041M", None, None), "B0": ("S042M", None, None),
 }
 QUARK_CODES = {"d": 1, "u": 2, "s": 3, "c": 4, "b": 5}
