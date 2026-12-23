@@ -1,4 +1,5 @@
 // The picture of the particle the student tapped, with its label and its sources.
+import { FOUR_LEPTON_FILES } from "../data/four-leptons.js";
 import { PDG } from "../data/pdg.js";
 import { VISUALS } from "../data/visuals.js";
 import { W_EVENTS } from "../data/w.js";
@@ -213,19 +214,18 @@ export function createVisual(root, sources) {
   async function peak(canvas, tip, note, visual, mine) {
     const chart = createHistogram(canvas, tip, () => {});
     const load = async (file) => {
-      const response = await fetch(`data/${file}.csv`);
+      const response = await fetch(file);
       if (!response.ok) throw new Error(String(response.status));
       return response.text();
     };
     const sets = {
       w: async () => W_EVENTS,
       z: async () => {
-        const masses = parseEvents(await load("cms-545/Zmumu"), PDG.particles.mu.mass.value).map((e) => e.mass);
+        const masses = parseEvents(await load("data/cms-545/Zmumu.csv"), PDG.particles.mu.mass.value).map((e) => e.mass);
         return { range: [60, 120], width: 1, bins: histogram(masses, [60, 120], 1) };
       },
       higgs: async () => {
-        const files = ["2e2mu", "4e", "4mu"].flatMap((name) => [2011, 2012].map((year) => load(`cms-5200/${name}_${year}`)));
-        const masses = (await Promise.all(files)).flatMap(fourLeptonMasses);
+        const masses = (await Promise.all(FOUR_LEPTON_FILES.map(load))).flatMap(fourLeptonMasses);
         return { range: [70, 190], width: 3, bins: histogram(masses, [70, 190], 3) };
       },
     };

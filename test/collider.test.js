@@ -79,6 +79,6 @@ test("every part imports only what it may", () => {
       assert.ok(target.includes("/"), `${name} imports the level ${target}`);
       if (["physics", "data"].includes(folder)) assert.ok(!target.startsWith("ui/"), `${name} imports ${target}`);
     }
-    if (["physics", "data"].includes(folder)) assert.doesNotMatch(text, /\b(document|window|localStorage)\./, name);
+    if (["physics", "data"].includes(folder)) assert.doesNotMatch(text, /\b(document|window|localStorage)\.\w/, name);
   }
 });

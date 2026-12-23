@@ -49,7 +49,8 @@ export function histogram(masses, [from, to], width) {
 
 // Counts what stands above the background in the window [a, b]. The background is the average of two strips of the
 // same width, one on each side, and its slope is their difference. Good for a background that changes evenly there.
-export function measure(masses, [a, b], [from, to]) {
+// A mass is given only if the surplus is `clear` times its own uncertainty.
+export function measure(masses, [a, b], [from, to], clear = 3) {
   const width = b - a;
   if (a - width < from - 1e-9 || b + width > to + 1e-9) return { problem: "Too close to the edge: the strips on both sides do not fit." };
   const within = (low, high) => masses.filter((m) => m >= low && m < high);
@@ -59,7 +60,7 @@ export function measure(masses, [a, b], [from, to]) {
   const background = sides / 2;
   const signal = inside.length - background;
   const error = Math.sqrt(inside.length + sides / 4);
-  if (signal <= 0 || signal < 3 * error) return { inside: inside.length, background, signal, error, clear: false };
+  if (signal <= 0 || signal < clear * error) return { inside: inside.length, background, signal, error, clear: false };
   const middle = (a + b) / 2;
   // A sloping background pulls the average towards its high side: by (right - left) * width / 24 in all.
   const pull = ((right - left) * width) / 24;

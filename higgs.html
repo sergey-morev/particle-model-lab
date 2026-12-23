@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find the Higgs · Particle Model Lab</title>
+    <meta name="description" content="Look for the Higgs boson in real four-lepton events recorded by CMS, and ask whether chance could have made the bump.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <nav>
+        <a href="./">Drop a particle</a>
+        <a href="peak.html">Find the peak</a>
+        <a href="higgs.html" aria-current="page">Find the Higgs</a>
+        <a href="collider.html">Build a collider</a>
+      </nav>
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </header>
+    <main class="peak">
+      <section class="event" aria-label="One event">
+        <canvas id="detector"></canvas>
+        <p id="sum">Loading the events…</p>
+        <div class="buttons">
+          <button type="button" id="one" disabled>Next event</button>
+          <button type="button" id="more" disabled>Add 25</button>
+          <button type="button" id="all" disabled>Add all</button>
+        </div>
+      </section>
+      <section class="plot">
+        <h2>Four leptons, CMS, 2011 and 2012</h2>
+        <p>A Higgs can decay to two Z, and each Z to two electrons or two muons. Such events are rare. Collect them, find the Z first to check yourself, then look for the Higgs.</p>
+        <div class="badge"><b>Real data</b><div id="plotSources"></div></div>
+        <div class="chart"><canvas id="chart" role="img" aria-label="Histogram of four-lepton masses from 70 to 190 GeV"></canvas><span id="tip" hidden></span></div>
+        <p id="count" aria-live="polite"></p>
+      </section>
+      <section class="cuts">
+        <h3>Choose the events</h3>
+        <fieldset>
+          <legend>The four leptons are</legend>
+          <label><input type="radio" name="kind" value="any" checked> any</label>
+          <label><input type="radio" name="kind" value="4mu"> 4 muons</label>
+          <label><input type="radio" name="kind" value="4e"> 4 electrons</label>
+          <label><input type="radio" name="kind" value="2e2mu"> 2 and 2</label>
+        </fieldset>
+        <label>Bar width <select id="width"><option value="2">2 GeV</option><option value="3" selected>3 GeV</option><option value="5">5 GeV</option></select></label>
+        <h3>Mark a bump</h3>
+        <p class="window">Window from <input type="number" id="from" min="70" max="190" step="0.5" aria-label="Window from, GeV"> to <input type="number" id="to" min="70" max="190" step="0.5" aria-label="Window to, GeV"> GeV</p>
+        <div class="states"><button type="button" id="cms">Use the window CMS used in 2012</button></div>
+      </section>
+      <section class="result">
+        <h3>Measure it</h3>
+        <p id="result" aria-live="polite"></p>
+        <div id="test" hidden>
+          <h3>Could it be luck?</h3>
+          <canvas id="chance" role="img" aria-label="How many events chance puts into the window"></canvas>
+          <p id="odds" aria-live="polite"></p>
+          <div class="buttons">
+            <button type="button" id="play">Let chance play 1000 times</button>
+            <button type="button" id="look">And anywhere else?</button>
+          </div>
+          <p id="anywhere" aria-live="polite"></p>
+        </div>
+        <div id="candidates" hidden>
+          <p>Which particle is it?</p>
+          <div class="buttons" id="names"></div>
+          <p id="verdict" aria-live="polite"></p>
+        </div>
+        <details>
+          <summary>Why four leptons</summary>
+          <p>Few other processes give four clean leptons, so <a href="https://arxiv.org/abs/1207.7235">the background is small</a>. The mass of the four is measured well, and the Higgs is <a href="https://pdg.lbl.gov/2026/listings/rpp2026-list-higgs-boson.pdf">narrow</a>, so its events pile up in one place.</p>
+          <p>Two whole Z weigh 182 GeV, more than a Higgs. So at least one of the two pairs must be lighter than a Z. Look at the pair masses in events near 125 GeV.</p>
+          <p>The bump near 91 GeV is <a href="https://arxiv.org/abs/1207.7235">the Z itself</a>, decaying to four leptons.</p>
+        </details>
+        <details>
+          <summary>Luck, sigma and the place you looked</summary>
+          <p>Sigma is a way to write a small chance. 3 sigma is about 1 in 700, 5 sigma about 1 in 3.5 million. The PDG explains <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf">how the two are tied</a>.</p>
+          <p>A bump somewhere is more likely than a bump in one given place. Physicists call this <a href="https://arxiv.org/abs/1207.7235">the look-elsewhere effect</a>. If you moved the window until the bump looked best, the second button gives the fairer number. Real analyses are often done <a href="https://arxiv.org/abs/physics/0312102">blind</a> for the same reason.</p>
+          <p>In the same window CMS <a href="https://arxiv.org/abs/1207.7235">counted 9 events and expected 3.8 without a Higgs</a>. That was another selection of another set of events.</p>
+        </details>
+        <details>
+          <summary>Data, papers and limits</summary>
+          <p>Data: <a href="https://opendata.cern.ch/record/5200">Higgs candidate events from 2011 and 2012</a>, CMS, CERN Open Data, CC0. The files are used unchanged. CMS made them for teaching and says they do not suit a full analysis.</p>
+          <p>Papers: discovery by <a href="https://arxiv.org/abs/1207.7235">CMS</a> and <a href="https://arxiv.org/abs/1207.7214">ATLAS</a>, 2012. Masses: <a href="https://pdg.lbl.gov/2026/">Particle Data Group, 2026</a>.</p>
+          <p>We take the background from the strips beside the window and assume it is even there. CMS computed it from theory and other data. With so few events, one more or less changes the answer. The mass uncertainty covers counting only.</p>
+          <p><a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="src/higgs.js"></script>
+  </body>
+</html>
