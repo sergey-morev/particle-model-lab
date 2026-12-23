@@ -164,9 +164,10 @@ export function createView(canvas) {
 
   return {
     // A track may bring its own stop, the radius in metres where it ends.
+    // reach: half of the picture, in metres, if the event wants its own.
     // wait: how long the particle sits in the centre before it decays, in ms.
     show(event, wait, rng) {
-      const reach = reachOf(event.id);
+      const reach = event.reach ?? reachOf(event.id);
       const tracks = event.tracks.map((t) => {
         const { name, kind, charge } = species(t.id);
         const stop = t.stop ? { r: t.stop, hit: null } : stopFor(kind, Math.hypot(t.p[1], t.p[2]), rng());
