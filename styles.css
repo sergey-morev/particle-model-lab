@@ -22,7 +22,7 @@ h1 { margin: 0; font-size: 15px; }
 header span { color: var(--muted); font-size: 12px; }
 header label { display: flex; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); }
 
-main { display: grid; grid-template: "stage chooser" auto "stage panel" 1fr / minmax(0, 1fr) 400px; height: calc(100dvh - 44px); }
+main { display: grid; grid-template: "chooser stage" auto "panel stage" 1fr / 400px minmax(0, 1fr); height: calc(100dvh - 44px); }
 .stage { grid-area: stage; position: relative; min-height: 0; }
 .chooser { grid-area: chooser; padding: 12px 14px 8px; }
 .panel { grid-area: panel; padding: 4px 14px 20px; overflow-y: auto; }
