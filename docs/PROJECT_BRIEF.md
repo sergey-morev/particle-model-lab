@@ -11,7 +11,7 @@ Status: six levels built: dropping particles, finding a peak (J/ψ and Z), findi
 | Year 1 | Drops a particle from the Standard Model table and watches it live, decay and leave tracks. Each of the 17 has a picture. Built | PDG 2026 |
 | Year 1 | Builds a collider: speed, mass, ring and magnets on sliders, linked by physics or free; sees lengths shrink. Built | Real rings from PDG 2026 |
 | Year 1 | Zooms from an atom to the quarks, pulls one until the gluon string breaks, and sees where the energy goes. Built | Lattice QCD papers, PDG 2026 |
-| Year 1–2 | Chooses what collides (p p, e⁺e⁻, e p, Pb Pb, p O) and the energy; sees what each pair gives, and counts the kinds of neutrinos from the Z curve. Built | Published measurements, PDG 2026 |
+| Year 1–2 | Chooses what collides (p p, p p̄, e⁺e⁻, μ⁺μ⁻, e p, Pb Pb, p O) and the energy; sees what each pair gives, and counts the kinds of neutrinos from the Z curve. Built | Published measurements, PDG 2026 |
 | Year 1 | Cloud chamber: reads charge and momentum off a curved track | to choose |
 | Year 1–2 | Second floor: builds mesons and baryons from quarks | PDG 2026 |
 | Year 2–3 | Finds the J/ψ as a peak in real events: cleans them, measures the mass, names the particle. Built | CMS open data, record 301, CC0 |
@@ -42,7 +42,7 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 - Neutrino in the collider: it starts with the energy of the particle, by our choice. The chance to hit something in the Earth uses a published prediction (CC and NC) with 1.1e10 g/cm² through the centre. Below 10 GeV only an upper limit is shown.
 - Higgs: the chance is exact for events thrown evenly into the window and two strips as wide, so the error of the background is counted in. In the window of the CMS paper (121.5 to 130.5 GeV) our 278 events give 2.7 sigma, not 5; anywhere from 104 to 166 GeV chance does as well in about 5% of plays. The page says so. The second test repeats the search over 104 to 166 GeV on evenly spread events.
 - Pull a quark: a string with 0.89 GeV per fm, three of them meeting at 120°, so the stored energy is exactly tension times the extra distance. It breaks at 1.224 fm, a lattice result for two heavy quarks that we borrow. The start, one proton radius, is our choice, and so the 341 MeV at the break depends on it. The short-range attraction is left out. Atoms other than hydrogen follow the rules of Slater.
-- Smash particles: energies follow from charge per nucleon at the same magnets. The Z curve leaves out photons. Track counts are averages (|η| < 0.5; whole event for e⁺e⁻); the count for p O is our estimate, the picture for e p a sketch.
+- Smash particles: energies follow from charge per nucleon at the same magnets. The Z curve leaves out photons. Track counts are averages (|η| < 0.5; whole event for e⁺e⁻); the count for p O is our estimate, the pictures for e p, top pairs and muons are sketches. The muon ring is the 10 TeV design of 2024, not a machine; only decay removes muons.
 - Collider: lengths shrink by γ along the motion only, so for the ring it is the way around, not the diameter. The diameter shrinks for a straight flight through. Linked sliders keep the particle on the ring: it goes as fast as magnets and radiation allow. A loss of 4% per turn is where we say a ring fails; LEP lost about 3%. Rings larger than the Earth are thought experiments.
 - The detector has the rough sizes and field of CMS. No energy loss, no endcaps.
 

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { PAIRS, Z } from "../src/data/beams.js";
 import { parseReferences } from "../src/data/references.js";
-import { charged, collide, collision, detail, fromSpace, makesW, nearZ, taking, zRate } from "../src/physics/beams.js";
+import { charged, collide, collision, detail, fromSpace, makesW, muonTurns, nearZ, perTopPair, taking, zRate } from "../src/physics/beams.js";
 import { makeRng } from "../src/physics/rng.js";
 
 const close = (a, b, part, what) => assert.ok(Math.abs(a / b - 1) < part, `${what}: ${a}, expected ${b}`);
@@ -39,13 +39,22 @@ test("collisions have the tracks they promise, and one Z in five leaves none", (
   const rng = makeRng(5);
   for (const id of Object.keys(PAIRS)) {
     const { tracks } = collide(id, 1, rng);
-    if (id !== "ep") assert.equal(tracks.length, Math.round(charged(id, collision(id, 1))), id);
+    if (charged(id, 1000)) assert.equal(tracks.length, Math.round(charged(id, collision(id, 1))), id);
     for (const t of tracks) assert.ok(t.pt > 0 && Number.isFinite(t.angle) && Math.abs(t.charge) === 1, id);
   }
   const kinds = Array.from({ length: 6000 }, () => collide("ee", Z.mass / 209, rng).kind);
   const part = (kind) => kinds.filter((k) => k === kind).length / kinds.length;
   close(part("nothing"), 0.499 / (1.7444 + 0.499 + 2 * 0.083985), 0.08, "invisible");
   assert.ok(part("jets") > 0.68 && part("muons") > 0.02);
+});
+
+test("muons last as long as the design says, and top pairs are as rare as measured", () => {
+  close(muonTurns(1) / 2, 1558, 0.002, "two beams melt, so collisions fade twice as fast; arXiv:2407.12450, table 1.1");
+  close(perTopPair, 8.2e9, 0.01, "collisions per top pair at 1.96 TeV");
+  close(collision("ppbar", 1), 1960, 1e-9, "Tevatron");
+  const { kind, tracks } = collide("ppbar", 1, makeRng(2), true);
+  assert.ok(kind.startsWith("top-") && tracks.filter((t) => t.type === "b").length === 12);
+  assert.equal(tracks.filter((t) => ["electron", "muon"].includes(t.type)).length, 1);
 });
 
 test("every pair names sources that are in the list", () => {

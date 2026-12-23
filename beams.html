@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Smash particles · Particle Model Lab</title>
-    <meta name="description" content="Choose what collides: protons, electrons, lead or oxygen, and see what each pair is good for.">
+    <meta name="description" content="Choose what collides: protons, antiprotons, electrons, muons, lead or oxygen, and see what each pair is good for.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
     <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
     <link rel="stylesheet" href="styles.css">
@@ -34,6 +34,7 @@
         <label for="energy">Energy of both beams <output id="energyText"></output></label>
         <input type="range" id="energy" min="0.1" max="1" step="0.0005">
         <div class="states" id="stops" role="group" aria-label="Known energies" hidden></div>
+        <div class="states" id="rare" role="group" aria-label="Kind of collision" hidden></div>
         <div class="buttons" style="margin-top: 12px"><button type="button" id="collide">Collide</button></div>
         <p class="note" id="nuclei" hidden>Magnets hold a nucleus by its protons only. Neutrons ride along without charge, so each nucleon gets less energy than a proton on its own.</p>
       </section>
@@ -48,9 +49,9 @@
         <dl id="numbers"></dl>
       </section>
       <section class="limits" id="scan" hidden>
-        <h3>Count the kinds of neutrinos</h3>
-        <canvas id="curve" role="img" aria-label="Rate of the Z against energy, for two, three and four kinds of neutrinos. LEP measured three."></canvas>
-        <p class="note">We cannot see neutrinos here, but each further kind gives the Z one more way to go. The peak gets wider and lower. LEP measured 2.984 ± 0.008 kinds: three.</p>
+        <h3 id="scanTitle"></h3>
+        <canvas id="curve" role="img"></canvas>
+        <p class="note" id="scanNote"></p>
         <div id="scanSources"></div>
       </section>
       <section class="words">
@@ -58,11 +59,11 @@
           <summary>How to read the pictures</summary>
           <p>Left: two beams run in opposite directions, and in the middle is what they carry. Fast nuclei are <a href="https://arxiv.org/abs/1802.04801">flat discs</a>, in truth far thinner than drawn. Sizes are a sketch. HERA had two rings, one for each beam; we draw one.</p>
           <p>Right: the detector seen along the beam. Slow particles bend more. For protons and nuclei we draw only what flies near 90° to the beam (|η| &lt; 0.5, about 28° to each side). There an average collision of two protons gives <a href="https://arxiv.org/abs/1509.08734">about 5 charged particles</a> and a head-on collision of lead <a href="https://arxiv.org/abs/1512.06104">about 2,000</a>. For electrons and positrons we draw <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-cross-section-plots.pdf">the whole event</a>.</p>
-          <p>The number of tracks is the average; real collisions differ a lot. Directions and bends are drawn at random. The picture for an electron and a proton is a sketch, and its number of tracks is our choice.</p>
+          <p>The number of tracks is the average; real collisions differ a lot. Directions and bends are drawn at random. The pictures with an electron and a proton, with a top pair and with muons are sketches: their directions and numbers of tracks are our choice.</p>
         </details>
         <details>
           <summary>Where the energies come from</summary>
-          <p>Records of <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-hep-collider-params.pdf">the LHC, LEP and HERA</a>. At the LHC the magnets are the same for every beam, and they hold momentum per charge. Lead has 82 charges for 208 nucleons, so each nucleon gets 82/208 of 6.8 TeV. That is 2.68 TeV, the number in the table.</p>
+          <p>Records of <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-hep-collider-params.pdf">the LHC, LEP, HERA and the Tevatron</a>. The muon ring is <a href="https://arxiv.org/abs/2407.12450">the 10 TeV plan of a study</a>. At the LHC the magnets are the same for every beam, and they hold momentum per charge. Lead has 82 charges for 208 nucleons, so each nucleon gets 82/208 of 6.8 TeV. That is 2.68 TeV, the number in the table.</p>
           <p>Two beams of energy E₁ and E₂ meet with 2√(E₁E₂). For protons this is the energy of the whole protons; the quarks that meet have only a part of it.</p>
           <p>From space: a proton that meets a nucleon at rest needs s/2m. For oxygen at the LHC this gives <a href="https://arxiv.org/abs/2604.05512">49 PeV, as ATLAS says</a>.</p>
         </details>
@@ -70,6 +71,8 @@
           <summary>What is simplified</summary>
           <p>The Z curve is <a href="https://arxiv.org/abs/hep-ex/0509008">the formula used at LEP</a> without photons: those exchanged instead of a Z, and those radiated before the collision. The real curve is lower and leans to the right.</p>
           <p>The number of particles for protons and lead is measured near the top energy and follows <a href="https://arxiv.org/abs/1512.06104">the measured growth</a> below it. For oxygen we found no such number. We estimate it: about three nucleons of the oxygen are hit, from the size of <a href="https://arxiv.org/abs/2604.05512">the whole target</a> and of <a href="https://arxiv.org/abs/1710.07098">one nucleon</a>, and each adds as much as half a proton collision.</p>
+          <p>How rare a top pair is: <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-top-quark.pdf">the predicted rate at 1.96 TeV</a> against <a href="https://arxiv.org/abs/1710.07098">the size of a proton as a target</a>, which we read between two energies of a table. For antiprotons we use the number of particles <a href="https://arxiv.org/abs/1512.06104">measured with both kinds of beams</a>. We show the top pair with one lepton; <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-top-quark.pdf">about 44% look so</a>.</p>
+          <p>Muons: every muon lives a different time, we show the average. In the ring only decay takes muons away; a real beam also loses some in collisions.</p>
           <p>The temperature of the plasma is <a href="https://arxiv.org/abs/1409.3363">a fit by two theorists to ALICE data</a> at 2.76 TeV. The plasma expands while it glows, so this is not the temperature at the start.</p>
           <p><a href="REFERENCES.csv">All references</a></p>
         </details>

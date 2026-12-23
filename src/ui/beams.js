@@ -3,7 +3,7 @@ import * as format from "./format.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const colour = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
-const PAINT = { hadron: "charged-hadron", electron: "electron", muon: "muon" };
+const PAINT = { hadron: "charged-hadron", b: "quark", electron: "electron", muon: "muon" };
 
 function prepare(canvas) {
   const { clientWidth: w, clientHeight: h } = canvas;
@@ -63,6 +63,7 @@ export function createBeams(canvas) {
       const from = x + (i ? 1 : -1) * reach * (1 - s);
       carried(ctx, beam, from, y, r / 20, paint);
       say(ctx, beam.short, x + (i ? 1 : -1) * r * 0.5, y + r * 0.58, paint, "600 15px");
+      if (beam.anti) ctx.fillRect(x + (i ? 1 : -1) * r * 0.5 - 4, y + r * 0.58 - 11, 8, 1.5);
     });
     if (s > 0.94 || (s < 0.06 && !still.matches)) {
       ctx.fillStyle = colour("higgs");
@@ -98,7 +99,7 @@ export function createEvent(canvas) {
     const many = now.tracks.length > 100;
     ctx.globalAlpha = many ? 0.35 : 1;
     for (const { angle, pt, charge, type } of now.tracks) {
-      const lepton = type !== "hadron";
+      const lepton = type === "electron" || type === "muon";
       ctx.strokeStyle = colour(PAINT[type]);
       ctx.lineWidth = lepton ? 3 : many ? 0.6 : 1.6;
       ctx.beginPath();
@@ -126,43 +127,46 @@ export function createEvent(canvas) {
   return { show(event, fresh) { now = event; if (fresh) began = performance.now(); redraw(); }, redraw };
 }
 
-// How often a Z is made against the energy, for a few numbers of kinds of neutrinos.
+// A few curves on plain axes. `lines`: { of(x), name, main }; `names`: what the axes show; `you`: a mark on the main curve, or null.
 export function createCurve(canvas) {
   let now = null;
   function redraw() {
     if (!now || !canvas.clientWidth) return;
     const { ctx, w, h } = prepare(canvas);
-    const { lines, from, to, high, you, rate } = now;
+    const { lines, names, from, to, step, high, rise, you, rate } = now;
     const [left, right, top, bottom] = [36, w - 12, 20, h - 36];
     const X = (e) => left + ((e - from) / (to - from)) * (right - left);
     const Y = (n) => bottom - (n / high) * (bottom - top);
-    for (let n = 0; n <= high; n += 10) {
+    for (let n = 0; n <= high; n += rise) {
       ctx.fillStyle = colour("border");
       ctx.fillRect(left, Math.round(Y(n)), right - left, 1);
       ctx.textAlign = "right";
       say(ctx, String(n), left - 6, Y(n) + 4, "muted", "11px");
     }
     ctx.textAlign = "left";
-    say(ctx, "Rate, nb", 4, 11, "muted", "11px");
+    say(ctx, names[1], 4, 11, "muted", "11px");
     ctx.textAlign = "center";
-    for (let e = from; e <= to; e += 2) say(ctx, String(e), Math.min(X(e), right - 6), bottom + 15, "muted", "11px");
-    say(ctx, "Energy of the collision, GeV", (left + right) / 2, bottom + 30, "muted", "11px");
-    for (const { of, name, main } of lines) {
+    for (let e = from; e <= to; e += step) say(ctx, format.number(e), Math.min(X(e), right - 12), bottom + 15, "muted", "11px");
+    say(ctx, names[0], (left + right) / 2, bottom + 30, "muted", "11px");
+    for (const { of, name, main, tag } of lines) {
       ctx.strokeStyle = colour(main ? "accent" : "neutrino");
       ctx.lineWidth = main ? 3 : 1.2;
       ctx.beginPath();
-      let peak = [from, 0];
+      let peak = [from, -1];
       for (let i = 0; i <= 280; i++) {
         const e = from + ((to - from) * i) / 280;
         if (of(e) > peak[1]) peak = [e, of(e)];
         ctx.lineTo(X(e), Y(of(e)));
       }
       ctx.stroke();
+      const [tagX, tagY] = tag ? [X(tag), Y(of(tag)) - 10] : [X(peak[0]) + 24, Y(peak[1])];
       ctx.textAlign = "left";
-      ctx.strokeRect(X(peak[0]) + 24, Y(peak[1]), 14, 0);
+      if (!name) continue;
+      ctx.strokeRect(tagX, tagY, 14, 0);
       ctx.lineWidth = 1;
-      say(ctx, name, X(peak[0]) + 42, Y(peak[1]) + 4, main ? "text" : "muted", main ? "600 12px" : "12px");
+      say(ctx, name, tagX + 18, tagY + 4, main ? "text" : "muted", main ? "600 12px" : "12px");
     }
+    if (you === null) return;
     if (you < from || you > to) {
       ctx.textAlign = you < from ? "left" : "right";
       say(ctx, you < from ? "← you are further down" : "you are further up →", you < from ? left + 6 : right - 4, bottom - 12, "text", "600 12px");
