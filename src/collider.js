@@ -1,5 +1,6 @@
 import { LIMITS, MACHINES, MASSES, MUON_LIFE, SIZES } from "./data/scales.js";
-import { fastest, fieldNeeded, gamma, holds, lag, lossShare, move, seen } from "./physics/collider.js";
+import { beta, fastest, fieldNeeded, gamma, holds, lag, lossShare, move, seen } from "./physics/collider.js";
+import { LOWEST, earthChance } from "./physics/neutrino.js";
 import { createLimits, createRing, createShrink } from "./ui/collider.js";
 import * as format from "./ui/format.js";
 import { sources } from "./ui/sources.js";
@@ -11,6 +12,7 @@ const drawings = [createRing($("ring")), createShrink($("shrink")), createLimits
 const [ringView, shrinkView, limitsView] = drawings;
 let ring = { ...MACHINES[0].ring };
 let linked = true;
+let neutrino = false;
 
 const same = (a, b) => Math.abs(a / b - 1) < 1e-6;
 const named = (list, value) => list.find(([, x]) => same(x, value))?.[0];
@@ -39,6 +41,15 @@ function verdict() {
   const { u, limit } = fastest(ring);
   const top = ring.u > u * 0.999 ? (limit === "magnets" ? " This is the top speed here, and the magnets set it." : " This is the top speed here, and radiation sets it: stronger magnets would not help.") : "";
   return `The ring holds it. The magnets run at ${needs < 0.01 ? "less than 0.01" : format.number(needs)} T.${top}`;
+}
+
+// A neutrino with the energy of the particle, sent off from the ring at the same moment.
+function neutrinoStory() {
+  const energy = ring.mass * gamma(ring.u);
+  const chance = earthChance(energy);
+  const hit = energy < LOWEST ? "fewer than 1 in 1000" : chance > 0.999 ? "practically all" : format.percent(chance);
+  return `It has no charge, so magnets cannot turn it: it leaves in a straight line. In the time of one turn it gets ${format.length(seen(ring).turn * LIGHT)} away. `
+    + `Send such neutrinos through the middle of the Earth with the energy of your particle, ${format.energy(energy)}, and ${hit} hit something on the way.`;
 }
 
 function rows() {
@@ -75,15 +86,18 @@ function show() {
   $("linkedNote").textContent = linked
     ? "Sliders follow each other, as physics ties them. Move the speed, and the ring grows to hold the particle. Move anything else, and the particle goes as fast as the ring allows."
     : "Each slider moves on its own. The ring may fail to hold the particle.";
+  $("neutrino").textContent = neutrino ? "Take the neutrino away" : "Send a neutrino too";
+  $("neutrinoBox").hidden = !neutrino;
+  if (neutrino) $("neutrinoNote").textContent = neutrinoStory();
   const text = verdict();
   $("verdict").textContent = text;
   $("numbers").replaceChildren(...rows().flatMap(([name, value]) => [Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value })]));
 
   const view = seen(ring);
   const place = what && !/\d/.test(what) ? `as wide as ${NAMES[what] ?? what}` : "";
-  ringView.show({ size: ring.size, name: place === "as wide as LHC" ? "the LHC" : place, fill: ring.fill, fails: holds(ring), stiff: Math.min(50, fieldNeeded(ring) / ring.field) });
+  ringView.show({ size: ring.size, name: place === "as wide as LHC" ? "the LHC" : place, fill: ring.fill, fails: holds(ring), stiff: Math.min(50, fieldNeeded(ring) / ring.field), neutrino: neutrino ? 1 / beta(ring.u) : null });
   shrinkView.show({ size: ring.size, across: view.across, gamma: gamma(ring.u) });
-  $("ring").setAttribute("aria-label", `A ring ${format.length(ring.size)} across. ${text}`);
+  $("ring").setAttribute("aria-label", `A ring ${format.length(ring.size)} across. ${text}${neutrino ? " A neutrino leaves the ring in a straight line." : ""}`);
   $("shrink").setAttribute("aria-label", `Flying straight through: ${format.length(ring.size)} by our ruler, ${format.length(view.across)} by the particle's.`);
   const top = (mass) => (size) => mass * gamma(fastest({ ...ring, mass, size }).u);
   const lines = MASSES.map(([name, mass]) => ({ name, of: top(mass), main: name === who }));
@@ -113,6 +127,11 @@ $("linked").addEventListener("click", () => {
   if (linked && holds(ring)) ring = move(ring, { size: ring.size }, true, LIMITS);
   show();
 });
+$("neutrino").addEventListener("click", () => {
+  neutrino = !neutrino;
+  show();
+});
+$("neutrinoBox").append(sources(["nu-cross-section", "earth-column"]));
 $("badge").append(sources(["einstein-1905", "ring-relativity", "pdg-accelerators"]));
 $("sources").append(sources(["pdg-accelerators", "pdg-colliders", "pdg-em"]));
 themeSwitch(() => drawings.forEach((d) => d.redraw()));
