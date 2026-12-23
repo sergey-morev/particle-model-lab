@@ -16,7 +16,9 @@ test("every reference has all its fields, one link and one id", () => {
   assert.equal(rows.length, text.trim().split("\n").length - 1);
   for (const row of rows) {
     assert.equal(Object.values(row).filter(Boolean).length, 8, row.id);
-    assert.match(row.status, /^(in use|planned)$/, row.id);
+    assert.match(row.status, /^(in use|original|planned)$/, row.id);
+    assert.match(row.licence, /^(CC|arXiv|publisher|not stated)/, `${row.id}: name the licence`);
+    assert.equal(row.status === "original", row.checked.startsWith("Not read by us"), `${row.id}: a paper nobody read is named for credit only`);
     assert.match(row.link, /^https:\/\//, row.id);
   }
   for (const column of ["link", "short"]) assert.equal(new Set(rows.map((r) => r[column])).size, rows.length, column);
@@ -41,11 +43,21 @@ test("no figure is copied from a paper", () => {
 });
 
 test("every outside link on the pages is in the list, and every explanation carries a link", () => {
-  const links = new Set([...known.values()].filter((r) => r.status === "in use").map((r) => r.link));
+  const links = new Set([...known.values()].filter((r) => r.status !== "planned").map((r) => r.link));
   for (const page of ["index.html", "peak.html", "higgs.html", "collider.html", "quarks.html", "beams.html"]) {
     const html = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
     for (const [, link] of html.matchAll(/href="(https:[^"]+)"/g)) assert.ok(links.has(link), `${page}: ${link}`);
     for (const [, body] of html.matchAll(/<details[^>]*>([\s\S]*?)<\/details>/g)) assert.ok(body.includes("<a href="), page);
+  }
+});
+
+test("every source in use is shown to the reader, and no picture rests on a paper nobody read", () => {
+  const root = new URL("../", import.meta.url);
+  const read = (dir, end) => readdirSync(new URL(dir, root), { recursive: dir !== "" }).filter((name) => name.endsWith(end)).map((name) => readFileSync(new URL(dir + name, root), "utf8")).join("\n");
+  const [pages, code] = [read("", ".html"), read("src/", ".js")];
+  for (const { id, link, status } of known.values()) {
+    if (status === "in use") assert.ok(pages.includes(`href="${link}"`) || code.includes(`"${id}"`), `${id} is hidden`);
+    else assert.ok(!code.includes(`"${id}"`), `${id} is ${status}`);
   }
 });
 

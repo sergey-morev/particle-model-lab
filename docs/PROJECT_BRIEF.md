@@ -67,7 +67,7 @@ Every picture is drawn by this code from data or a formula; figures are never co
 
 ## References
 
-`REFERENCES.csv` is the one list. The page takes its links from there; tests fail if a tile, a picture or an outside link on a page has no source in it.
+`REFERENCES.csv` is the one list. `in use`: we read what it is used for. `original`: the first paper, named for credit, not read by us; no number may rest on it. `planned`: not on the page yet. Every row names its licence. The page takes its links from there; tests fail if a tile, a picture or an outside link on a page has no source in it.
 
 ## Code
 

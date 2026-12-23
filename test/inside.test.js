@@ -13,6 +13,8 @@ test("the electron clouds have the size the formulas give", () => {
   const rng = makeRng(4);
   const mean = (shell) => { let s = 0; for (let i = 0; i < 40000; i++) s += Math.hypot(...electron(shell, rng)); return s / 40000; };
   close(mean([1, 1, 1]), 1.5 * BOHR, 0.01, "mean distance in hydrogen");
+  const charges = Object.values(ATOMS).flatMap(({ shells }) => shells.map(([, , z]) => Number(z.toFixed(6))));
+  assert.deepEqual(charges, [1, 1.7, 5.7, 3.25], "charges the electrons feel, by the rules of Slater");
   close(mean([4, 2, 3.25]), (5 / 3.25) * BOHR, 0.01, "outer electrons of carbon");
   close(cloudRadius(ATOMS.hydrogen), 2.6612 * BOHR, 1e-4, "90% of hydrogen");
   let within = 0;

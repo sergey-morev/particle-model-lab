@@ -35,7 +35,7 @@ test("lengths shrink by gamma along the motion only, and time agrees", () => {
   close(seen({ u: 1, size: 1 }).across, Math.SQRT1_2, 1e-12, "gamma = root 2");
   close(lag(1e-3), 299792458, 0.002, "slow");
   close(lag(1e9), 299792458 / 2e18, 1e-6, "very fast");
-  close(gamma(speedFor(3.0988, MASSES[1][1])) * MUON_LIFE, 64.4e-6, 0.002, "life of the CERN muons, gamma 29.33");
+  close(gamma(speedFor(3.0988, MASSES[1][1])) * MUON_LIFE, 64.4e-6, 0.002, "life of the muons in the g-2 ring, arXiv:hep-ex/0602035");
 });
 
 test("linked sliders always leave a ring that works and undo each other", () => {

@@ -2,12 +2,14 @@
 import { PDG } from "./pdg.js";
 import { PROTON } from "./scales.js";
 
-// Electron shells: how many electrons, the principal quantum number and the charge they feel, by the rules of Slater (1930).
+// Electron shells: how many electrons, the principal quantum number and the charge they feel, by the rules of Slater:
+// each other electron hides a part of the nucleus. FIRST: in the first shell, arXiv:2005.05904. INNER and SAME: one shell further in, and in the same shell, arXiv:1111.7052.
 // For hydrogen this is exact. Nuclear charge radii in fm.
+const FIRST = 0.3, INNER = 0.85, SAME = 0.35;
 export const ATOMS = {
-  hydrogen: { nucleons: 1, radius: 0.84075, shells: [[1, 1, 1]], refs: ["schrodinger-1926", "pdg-p"] },
-  helium: { nucleons: 4, radius: 1.6786, shells: [[2, 1, 1.7]], refs: ["slater-1930", "helium-radius"] },
-  carbon: { nucleons: 12, radius: 2.483, shells: [[2, 1, 5.7], [4, 2, 3.25]], refs: ["slater-1930", "carbon-radius"] },
+  hydrogen: { nucleons: 1, radius: 0.84075, shells: [[1, 1, 1]], refs: ["hydrogen-solution", "pdg-p"] },
+  helium: { nucleons: 4, radius: 1.6786, shells: [[2, 1, 2 - FIRST]], refs: ["slater-k", "helium-radius"] },
+  carbon: { nucleons: 12, radius: 2.483, shells: [[2, 1, 6 - FIRST], [4, 2, 6 - 2 * INNER - 3 * SAME]], refs: ["slater-k", "slater-shells", "carbon-radius"] },
 };
 export const BOHR = 5.29177210544e-11; // m, PDG 2026 table of constants
 export const NUCLEON = 0.84075; // fm, charge radius of the proton, PDG 2026; the neutron is drawn alike
