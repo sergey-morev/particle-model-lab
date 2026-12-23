@@ -64,27 +64,27 @@
         </div>
         <details>
           <summary>Why the cuts work</summary>
-          <p>A neutral particle must give opposite charges. Same-charge pairs are chance pairs, so they show what the background looks like.</p>
-          <p data-for="low">Many particles can leave a hit that passes for a slow muon. Asking for a full track in the muon chambers throws out most of them, and some real muons with them.</p>
-          <p data-for="high-muons high-electrons" hidden>A jet can hold a <span class="lepton">muon</span> too, or something that passes for one, but then other particles fly close to it. The <span class="lepton">muon</span>s of a heavy particle fly alone. The cut keeps those whose close company carries less than 15% of their own sideways momentum.</p>
-          <p data-for="high-electrons" hidden>Look for a small peak in same-charge pairs. An electron can radiate a photon that turns into new electrons, and the detector then sometimes reads the wrong charge.</p>
-          <p>You tuned the cuts while looking at the peak. Real analyses avoid that, because it can make a peak out of chance.</p>
+          <p>A neutral particle must give opposite charges, because <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-conservation-laws.pdf">charge is conserved</a>. Same-charge pairs are mostly chance pairs, so they show what the background looks like.</p>
+          <p data-for="low">Many particles can leave a hit that passes for a slow muon. Asking for a full track in the muon chambers throws out most of them, and some real muons with them. CMS describes <a href="https://arxiv.org/abs/1206.4071">how it finds muons and what fakes them</a>.</p>
+          <p data-for="high-muons high-electrons" hidden>A jet can hold a <span class="lepton">muon</span> too, or something that passes for one, but then other particles fly close to it. The <span class="lepton">muon</span>s of a heavy particle fly alone. The cut keeps those whose close company carries less than 15% of their own sideways momentum. CMS uses <a href="https://arxiv.org/abs/1107.4789">the same idea</a>; the 15% is our choice.</p>
+          <p data-for="high-electrons" hidden>Look for a small peak in same-charge pairs. An electron can radiate a photon that turns into new electrons, and the detector then sometimes reads <a href="https://arxiv.org/abs/1107.4789">the wrong charge</a>.</p>
+          <p>You tuned the cuts while looking at the peak. Real analyses avoid that with a <a href="https://arxiv.org/abs/physics/0312102">blind analysis</a>, because it can make a peak out of chance.</p>
         </details>
         <details data-for="high-muons high-electrons" hidden>
           <summary>What a wide peak tells you</summary>
-          <p>The shorter a particle lives, the less sharply its mass is set. The Z dies so fast that its peak has a width of its own, 2.5 GeV at half height.</p>
-          <p>Every way to decay makes a particle live shorter and its peak wider, even decays nobody sees. That is how experiments at the LEP collider counted the kinds of light neutrino: 2.984 ± 0.008, so three.</p>
-          <p>Compare muons with electrons. The peak sits at the same mass, because the Z does not tell them apart.</p>
+          <p>The shorter a particle lives, the less sharply its mass is set. The Z dies so fast that its peak has <a href="https://pdg.lbl.gov/2026/listings/rpp2026-list-z-boson.pdf">a width of its own</a>, 2.5 GeV at half height.</p>
+          <p>Every way to decay makes a particle live shorter and its peak wider, even decays nobody sees. That is how experiments at the LEP collider counted <a href="https://arxiv.org/abs/hep-ex/0509008">the kinds of light neutrino</a>: 2.984 ± 0.008, so three.</p>
+          <p>Compare muons with electrons. The peak sits at the same mass, because it is the same Z. The <a href="https://pdg.lbl.gov/2026/listings/rpp2026-list-z-boson.pdf">published odds</a> of the two decays agree too.</p>
         </details>
         <details>
           <summary>Data, papers and limits</summary>
           <p data-for="low">Data: <a href="https://opendata.cern.ch/record/301">J/psi to two muons from 2010</a>, CMS, CERN Open Data, CC0. The file is used unchanged. CMS chose these events for teaching, with pair masses from 2 to 5 GeV; they do not suit a real measurement of rates.</p>
-          <p data-for="low">Papers: discovery by <a href="https://doi.org/10.1103/PhysRevLett.33.1404">Aubert et al.</a> and <a href="https://doi.org/10.1103/PhysRevLett.33.1406">Augustin et al.</a>, 1974; <a href="https://arxiv.org/abs/1011.4193">the CMS measurement</a>; <a href="https://arxiv.org/abs/1206.4071">how CMS finds muons</a>. Masses: Particle Data Group, 2026.</p>
+          <p data-for="low">Papers: discovery by <a href="https://doi.org/10.1103/PhysRevLett.33.1404">Aubert et al.</a> and <a href="https://doi.org/10.1103/PhysRevLett.33.1406">Augustin et al.</a>, 1974; <a href="https://arxiv.org/abs/1011.4193">the CMS measurement</a>; <a href="https://arxiv.org/abs/1206.4071">how CMS finds muons</a>. Masses: <a href="https://pdg.lbl.gov/2026/">Particle Data Group, 2026</a>.</p>
           <p data-for="high-muons high-electrons" hidden>Data: <a href="https://opendata.cern.ch/record/545">events derived from the 2011 lepton data</a>, CMS, CERN Open Data, CC0. The files are used unchanged: 10,000 pairs of each kind, chosen by CMS for teaching, with pair masses from 60 to 120 GeV.</p>
-          <p data-for="high-muons high-electrons" hidden>Papers: discovery by <a href="https://doi.org/10.1016/0370-2693(83)90188-0">UA1</a> and <a href="https://doi.org/10.1016/0370-2693(83)90744-X">UA2</a>, 1983; <a href="https://arxiv.org/abs/hep-ex/0509008">the LEP measurement</a>; <a href="https://arxiv.org/abs/1107.4789">how CMS picks Z events</a>. Masses and widths: Particle Data Group, 2026.</p>
+          <p data-for="high-muons high-electrons" hidden>Papers: discovery by <a href="https://doi.org/10.1016/0370-2693(83)90188-0">UA1</a> and <a href="https://doi.org/10.1016/0370-2693(83)90744-X">UA2</a>, 1983; <a href="https://arxiv.org/abs/hep-ex/0509008">the LEP measurement</a>; <a href="https://arxiv.org/abs/1107.4789">how CMS picks Z events</a>. Masses and widths: <a href="https://pdg.lbl.gov/2026/">Particle Data Group, 2026</a>.</p>
           <p>The picture shows the detector along the beam. Many of these particles fly towards its ends, so short or curled tracks are normal.</p>
           <p data-for="low">Your mass uncertainty covers counting only, not the calibration of the detector.</p>
-          <p data-for="high-muons high-electrons" hidden>The count comes out low, because the edges of the wide peak reach into the strips and pass for background. The mass uncertainty covers counting and the choice of window, not the calibration of the detector or photons the <span class="lepton">muon</span>s radiate away, which pull the mass down.</p>
+          <p data-for="high-muons high-electrons" hidden>The count comes out low, because the edges of the wide peak reach into the strips and pass for background. The mass uncertainty covers counting and the choice of window, not the calibration of the detector or photons the <span class="lepton">muon</span>s radiate away, which pull the mass down; CMS <a href="https://arxiv.org/abs/2409.13663">adds such photons back</a> in its Higgs measurement.</p>
           <p><a href="REFERENCES.csv">All references</a></p>
         </details>
       </section>

@@ -2,7 +2,7 @@
 
 Pick a particle from the Standard Model table, drop it into a detector and watch it live, decay and leave tracks. A sibling of [Space Model Lab](https://github.com/sergey-morev/space-model-lab-v3).
 
-Two levels so far. **Drop a particle**, for first-year students, is a simulation. **Find the peak** gives you real CMS events, 2000 muon pairs from 2010 and 20,000 muon and electron pairs from 2011, and you dig the J/ψ and the Z out of them yourself. Masses, lifetimes and decay odds are the Particle Data Group's 2026 values, and every drop keeps energy, momentum and charge. Jets and the detector are simplified, and the page says where. What comes next is in the [project brief](docs/PROJECT_BRIEF.md).
+Two levels so far. **Drop a particle**, for first-year students, is a simulation. **Find the peak** gives you real CMS events, 2000 muon pairs from 2010 and 20,000 muon and electron pairs from 2011, and you dig the J/ψ and the Z out of them yourself. Tap any particle and you also get its picture: a cloud of probability where physics can compute one, otherwise a plot of real data or of a published formula, labelled as such. All pictures are drawn here, none is copied from a paper. Masses, lifetimes and decay odds are the Particle Data Group's 2026 values, and every drop keeps energy, momentum and charge. Jets and the detector are simplified, and the page says where. What comes next is in the [project brief](docs/PROJECT_BRIEF.md).
 
 ## Run
 
@@ -17,4 +17,4 @@ To rebuild the particle numbers from the PDG database: `pip install pdg==2026.0 
 
 ## Sources and licence
 
-[REFERENCES.csv](REFERENCES.csv) lists every source and how it was checked. Code is under the [MIT licence](LICENSE). `src/data/pdg.js` holds data of the Particle Data Group under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), converted to common units. `data/cms-301` and `data/cms-545` are CERN Open Data records 301 and 545, released by CMS under CC0. Other data keeps its own licence.
+[REFERENCES.csv](REFERENCES.csv) lists every source and how it was checked. Code is under the [MIT licence](LICENSE). `src/data/pdg.js` holds data of the Particle Data Group under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), converted to common units. `data/cms-301`, `data/cms-545` and `data/cms-5200` are CERN Open Data records 301, 545 and 5200, released by CMS under CC0. Other data keeps its own licence.

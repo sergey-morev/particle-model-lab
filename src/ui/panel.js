@@ -3,6 +3,7 @@ import { PDG } from "../data/pdg.js";
 import { species } from "../data/species.js";
 import { LAUNCH, PARTON, meanLife } from "../physics/decay.js";
 import * as format from "./format.js";
+import { sources } from "./sources.js";
 
 const el = (tag, text, className) => {
   const node = document.createElement(tag);
@@ -29,7 +30,7 @@ export function facts(root, tile, id) {
   for (const [name, value] of [["Mass", format.mass(known?.mass)], ["Charge", format.charge(s.charge)], ["Spin", tile.spin], ["Mean life", lifeText(tile)]]) {
     list.append(el("dt", name), el("dd", value));
   }
-  root.append(title, list, el("p", tile.seen));
+  root.append(title, list, el("p", tile.seen), sources(tile.refs));
 }
 
 export function outcome(root, event) {

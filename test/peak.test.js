@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { W_EVENTS } from "../src/data/w.js";
 import { PDG } from "../src/data/pdg.js";
-import { histogram, measure, measureWide, naturalShape, parseEvents, select } from "../src/physics/peak.js";
+import { fourLeptonMasses, histogram, measure, measureWide, naturalShape, parseEvents, select } from "../src/physics/peak.js";
 import { makeRng } from "../src/physics/rng.js";
 
 const raw = readFileSync(new URL("../data/cms-301/dimuon-Jpsi.csv", import.meta.url));
@@ -114,4 +115,18 @@ test("on made-up Z peaks the mass is right and the natural shape gives back ever
   const mean = (list) => list.reduce((s, x) => s + x) / list.length;
   assert.ok(Math.abs(mean(offs)) < 0.02, `mass off by ${mean(offs)}`);
   assert.ok(Math.abs(mean(ratios) - 1) < 0.01, `events back: ${mean(ratios)}`);
+});
+
+test("the four-lepton files are the ones CERN published, and the W counts add up", () => {
+  const sums = { "2e2mu_2011": "e5c82ef4", "2e2mu_2012": "0fc901c2", "4e_2011": "0eb9cb89", "4e_2012": "46ee8bb8", "4mu_2011": "79684aae", "4mu_2012": "d176e9e1" };
+  let masses = [];
+  for (const [name, sum] of Object.entries(sums)) {
+    const bytes = readFileSync(new URL(`../data/cms-5200/${name}.csv`, import.meta.url));
+    assert.equal(adler32(bytes), sum, name);
+    masses = masses.concat(fourLeptonMasses(bytes.toString()));
+  }
+  assert.equal(masses.length, 278);
+  assert.ok(masses.every((m) => m > 50 && m < 1000));
+  const counted = W_EVENTS.bins.reduce((s, n) => s + n);
+  assert.ok(counted <= W_EVENTS.kept && counted > 0.98 * W_EVENTS.kept, String(counted));
 });

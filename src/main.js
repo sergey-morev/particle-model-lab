@@ -3,13 +3,16 @@ import { TILES } from "./data/table.js";
 import { chooseChannel, drop, meanLife } from "./physics/decay.js";
 import { makeRng } from "./physics/rng.js";
 import { facts, outcome, tally } from "./ui/panel.js";
+import { sources } from "./ui/sources.js";
 import { themeSwitch } from "./ui/theme.js";
 import { createView } from "./ui/view.js";
+import { createVisual } from "./ui/visual.js";
 
 const $ = (id) => document.getElementById(id);
 const rng = makeRng(crypto.getRandomValues(new Uint32Array(1))[0]);
 const canvas = $("detector");
 const view = createView(canvas);
+const visual = createVisual($("visual"), sources);
 const counts = new Map(); // particle id -> Map(channel -> drops)
 let antimatter = false;
 let current = null;
@@ -21,6 +24,7 @@ const count = (id, channel) => countsOf(id).set(channel, (countsOf(id).get(chann
 function launch(tile) {
   const id = idOf(tile);
   const event = drop(id, rng);
+  if (current?.id !== id) visual.show(id, species(id).name);
   current = { tile, id };
   // The wait on the screen follows the drawn lifetime: twice as long-lived waits twice as long, up to 2.5 s.
   const wait = event.life === null ? 250 : Math.min(2500, (700 * event.life) / meanLife(id));
@@ -98,5 +102,9 @@ $("antimatter").addEventListener("change", (e) => {
   antimatter = e.target.checked;
   drawTable();
 });
-themeSwitch(view.retheme);
+themeSwitch(() => {
+  view.retheme();
+  visual.redraw();
+});
+addEventListener("resize", visual.redraw);
 drawTable();
