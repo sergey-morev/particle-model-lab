@@ -7,6 +7,7 @@ import { chooseChannel, drop, meanLife } from "../src/physics/decay.js";
 import { boost, leptonDecay, massOf, momentum, phaseSpace, sum } from "../src/physics/kinematics.js";
 import { makeRng } from "../src/physics/rng.js";
 import { bendRadius, stopFor, trace } from "../src/physics/tracks.js";
+import { freeHeight } from "../src/ui/view.js";
 
 const near = (a, b, tolerance, what) => assert.ok(Math.abs(a - b) <= tolerance, `${what}: ${a} is not ${b} within ${tolerance}`);
 const DROPS = [1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 21, 22, 23, 24, 25];
@@ -94,4 +95,10 @@ test("tracks bend with radius p / 0.3 B, opposite ways for opposite charges", ()
 test("only muons and neutrinos reach the outside", () => {
   const out = ["electron", "photon", "charged hadron", "neutral hadron", "muon", "neutrino"].filter((k) => stopFor(k, 20).r > 4);
   assert.deepEqual(out, ["muon", "neutrino"]);
+});
+
+test("a label between two others at the middle of the picture finds a free place", () => {
+  assert.equal(freeHeight([[0, 155], [0, 141]], 0, 155, 150), 127);
+  assert.equal(freeHeight([[0, 155], [0, 141]], 0, 141, 150), 169);
+  assert.equal(freeHeight([[50, 155]], 0, 155, 150), 155);
 });

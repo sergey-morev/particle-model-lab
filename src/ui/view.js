@@ -14,6 +14,13 @@ function readColours() {
 // Half of the picture, in metres. Slow products curl up near the centre, so the muon needs a close look.
 const reachOf = (id) => ({ 13: 0.12, 15: 2.1, 11: 2.1, 22: 2.1 })[Math.abs(id)] ?? 7.8;
 
+// Moves a label up or down until it covers no other. The way is chosen once: a label that turned back at the middle would never stop.
+export function freeHeight(taken, x, y, middle) {
+  const step = y > middle ? -14 : 14;
+  while (taken.some(([a, b]) => Math.abs(a - x) < 24 && Math.abs(b - y) < 14)) y += step;
+  return y;
+}
+
 export function createView(canvas) {
   const ctx = canvas.getContext("2d");
   let colours = readColours();
@@ -112,8 +119,7 @@ export function createView(canvas) {
       const [x, y] = t.curled ? t.far : t.points.at(-1);
       const r = Math.hypot(x, y) || 1;
       const px = Math.min(w - 14, Math.max(14, X(x) + (15 * x) / r));
-      let py = Math.min(h - 8, Math.max(14, Y(y) - (15 * y) / r + 4));
-      while (taken.some(([a, b]) => Math.abs(a - px) < 24 && Math.abs(b - py) < 14)) py += py > h / 2 ? -14 : 14;
+      const py = freeHeight(taken, px, Math.min(h - 8, Math.max(14, Y(y) - (15 * y) / r + 4)), h / 2);
       taken.push([px, py]);
       ctx.lineWidth = 3;
       ctx.strokeStyle = colours.bg;

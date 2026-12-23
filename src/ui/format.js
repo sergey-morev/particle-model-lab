@@ -38,6 +38,7 @@ function scientific(x, unit) {
   return `${digits} × ${power(n)} ${unit}`;
 }
 const inUnits = (units) => (x) => {
+  if (x === 0) return `0 ${units.name}`;
   const found = units.find(([size]) => x >= size * 0.9995);
   const [size, unit, most = Infinity] = found ?? units.at(-1);
   return !found || x / size >= most ? scientific(x / (found ? size : units.base), found ? unit : units.name) : `${plain(x / size)} ${unit}`;

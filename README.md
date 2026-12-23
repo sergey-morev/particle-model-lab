@@ -11,6 +11,7 @@ Node.js 22 or newer. Nothing to install.
 ```sh
 node tools/serve.js   # then open http://127.0.0.1:4173/
 node --test           # physics and references
+node --test tools/check_pages.js   # opens every page in Chrome; needs playwright-core
 ```
 
 To rebuild the particle numbers from the PDG database: `pip install pdg==2026.0 && python tools/build_particles.py`.
