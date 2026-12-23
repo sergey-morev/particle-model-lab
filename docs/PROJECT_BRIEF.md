@@ -1,6 +1,6 @@
 # Project brief
 
-Status: two levels built. Source: Sergey's "PARTICLE SANDBOX — ideas v0.1", 23 Dec 2026.
+Status: two levels built. Started from an ideas note of 23 Dec 2026.
 
 **Goal.** An interactive particle-physics sandbox on open data from accelerator experiments (CERN, Fermilab, KEK and others). A first-year student opens it and says "so that's how it works"; a PhD student finds a level that is hard. Every level names its paper and its dataset.
 
@@ -39,12 +39,12 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 
 No dependencies and no build step. `src/physics` and `src/data` never touch the page, so `node --test` runs them. `src/ui` draws. `src/data/pdg.js` is generated.
 
-## Decided (23 Dec 2026, passed on by Dusya)
+## Decided (23 Dec 2026)
 
 - GitHub Pages is switched on when the repository is made public, not before.
 - The Higgs level uses the four-lepton events of CMS record 5200, not two photons.
 - The page is light by default, with a dark switch.
 
-## Open question for Sergey
+## Open question
 
 - Is quantum mechanics proper (wavefunctions) in scope later?
