@@ -8,7 +8,7 @@ Status: two levels built, the second with the J/ψ and the Z. Started from an id
 
 | Level | What the student does | Data |
 | --- | --- | --- |
-| Year 1 | Drops a particle from the Standard Model table and watches it live, decay and leave tracks | PDG 2026 |
+| Year 1 | Drops a particle from the Standard Model table and watches it live, decay and leave tracks. Each of the 17 has a picture. Built | PDG 2026 |
 | Year 1 | Cloud chamber: reads charge and momentum off a curved track | to choose |
 | Year 1–2 | Second floor: builds mesons and baryons from quarks | PDG 2026 |
 | Year 2–3 | Finds the J/ψ as a peak in real events: cleans them, measures the mass, names the particle. Built | CMS open data, record 301, CC0 |
@@ -37,6 +37,26 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 - Z: the peak is wide, so the answer depends on the window (about 0.2 GeV per 1 GeV of shift, against 0.03 GeV from counting). That change is added to the uncertainty. No curve is fitted. The line drawn after naming the Z is a plain Breit–Wigner of PDG width at the reader's own mass, without detector blur.
 - Z: we take `iso` in record 545 to be in GeV, like the electron columns; the record gives no unit.
 - The detector has the rough sizes and field of CMS. No energy loss, no endcaps.
+
+## Pictures of particles
+
+A cloud of probability is drawn only where one can be computed. A free particle has no such shape.
+
+| Particles | Picture | Label |
+| --- | --- | --- |
+| e, μ | The particle in a hydrogen atom; for the muon, 186 times smaller | Calculation |
+| γ | Two slits, photon by photon | Calculation |
+| ν | Chance to be caught as each flavour, in vacuum | Calculation |
+| c, b | The quark around its own antiquark, Cornell potential, no spin | Calculation from a model |
+| u, d, s, g | Densities in the proton, MSHT 2020 | Plot from a paper |
+| t, W, H, τ | How experiments see them: CMS and Belle II | Plot from a paper |
+| Z | Mass of 10,000 muon pairs, CMS | Real data |
+
+Only plots under CC BY 4.0 are copied. The neutrino numbers come from one global fit with normal mass ordering (PDG table 14.7).
+
+## References
+
+`REFERENCES.csv` is the one list. The page takes its links from there; tests fail if a tile, a picture or an outside link on a page has no source in it.
 
 ## Code
 

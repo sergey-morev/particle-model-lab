@@ -1,23 +1,49 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { PDG } from "../src/data/pdg.js";
+import { parseReferences } from "../src/data/references.js";
 import { species } from "../src/data/species.js";
 import { TILES } from "../src/data/table.js";
+import { VISUALS } from "../src/data/visuals.js";
 import * as format from "../src/ui/format.js";
 
 const text = readFileSync(new URL("../REFERENCES.csv", import.meta.url), "utf8");
-const cells = (line) => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].slice(0, 7).map((m) => m[1]);
+const known = parseReferences(text);
 
 test("every reference has all its fields, one link and one id", () => {
-  const rows = text.trim().split("\n").slice(1).map(cells);
+  const rows = [...known.values()];
+  assert.equal(rows.length, text.trim().split("\n").length - 1);
   for (const row of rows) {
-    assert.equal(row.filter(Boolean).length, 7, row[0]);
-    assert.match(row[1], /^(in use|planned)$/, row[0]);
-    assert.match(row[4], /^https:\/\//, row[0]);
+    assert.equal(Object.values(row).filter(Boolean).length, 8, row.id);
+    assert.match(row.status, /^(in use|planned)$/, row.id);
+    assert.match(row.link, /^https:\/\//, row.id);
   }
-  for (const column of [0, 4]) assert.equal(new Set(rows.map((r) => r[column])).size, rows.length);
+  for (const column of ["link", "short"]) assert.equal(new Set(rows.map((r) => r[column])).size, rows.length, column);
   assert.ok(text.includes(PDG.citation), "the PDG citation matches the data file");
+});
+
+test("every tile and every picture names its sources, and plots from papers may be reused", () => {
+  for (const tile of TILES) {
+    const visual = VISUALS[tile.id];
+    assert.ok(visual?.badge && visual.text, tile.title);
+    for (const refs of [tile.refs, visual.refs]) {
+      assert.ok(refs.length, tile.title);
+      for (const id of refs) assert.equal(known.get(id)?.status, "in use", `${tile.title}: ${id}`);
+    }
+    if (visual.kind !== "figure") continue;
+    assert.equal(known.get(visual.refs[0]).licence, "CC BY 4.0", tile.title);
+    assert.ok(existsSync(new URL(`../data/figures/${visual.file}`, import.meta.url)), visual.file);
+  }
+});
+
+test("every outside link on the pages is in the list, and every explanation carries a link", () => {
+  const links = new Set([...known.values()].filter((r) => r.status === "in use").map((r) => r.link));
+  for (const page of ["index.html", "peak.html"]) {
+    const html = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
+    for (const [, link] of html.matchAll(/href="(https:[^"]+)"/g)) assert.ok(links.has(link), `${page}: ${link}`);
+    for (const [, body] of html.matchAll(/<details[^>]*>([\s\S]*?)<\/details>/g)) assert.ok(body.includes("<a href="), page);
+  }
 });
 
 test("the table has the 17 particles, each with an antiparticle name", () => {
