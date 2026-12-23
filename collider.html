@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Build a collider · Particle Model Lab</title>
+    <meta name="description" content="Move the speed, the mass, the ring and the magnets, and see how lengths shrink for a fast particle.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <nav>
+        <a href="./">Drop a particle</a>
+        <a href="peak.html">Find the peak</a>
+        <a href="collider.html" aria-current="page">Build a collider</a>
+      </nav>
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </header>
+    <main class="collider">
+      <section class="pictures" aria-label="The ring and what the particle sees">
+        <div class="badge" id="badge"><b>Calculation</b></div>
+        <canvas id="ring" role="img"></canvas>
+        <canvas id="shrink" role="img"></canvas>
+        <p id="verdict" aria-live="polite"></p>
+      </section>
+      <section class="sliders">
+        <h2>Build a collider</h2>
+        <div class="states" id="machines" role="group" aria-label="Start from a real ring"></div>
+        <div class="buttons" style="margin-top: 12px"><button type="button" id="linked" aria-pressed="true">Linked</button></div>
+        <p class="note" id="linkedNote"></p>
+        <label for="speed">Speed <output id="speedText"></output></label>
+        <input type="range" id="speed" step="0.01">
+        <label for="mass">Mass of the particle <output id="massText"></output></label>
+        <input type="range" id="mass" step="0.005">
+        <div class="states" id="masses" role="group" aria-label="Real particles"></div>
+        <label for="size">Diameter of the ring <output id="sizeText"></output></label>
+        <input type="range" id="size" step="0.01">
+        <div class="states" id="sizes" role="group" aria-label="Known sizes"></div>
+        <label for="field">Strongest magnets you have <output id="fieldText"></output></label>
+        <input type="range" id="field" step="0.1">
+        <p class="note">For comparison: the magnets of the LHC reach 8.3 T.</p>
+      </section>
+      <section class="numbers" aria-label="Numbers">
+        <h3>The same trip, by our ruler and by the particle's</h3>
+        <dl id="numbers"></dl>
+      </section>
+      <section class="limits">
+        <h3>What a ring can give</h3>
+        <canvas id="limits" role="img" aria-label="Highest energy a ring can give against its diameter, for an electron, a muon and a proton"></canvas>
+        <p class="note">Each line is one particle with your magnets. Where it bends, magnets stop being the limit and radiation takes over.</p>
+        <div id="sources"></div>
+      </section>
+      <section class="words">
+        <details open>
+          <summary>What shrinks and what does not</summary>
+          <p>Fly past something at speed v and it is shorter along your way by the factor γ = 1/√(1 − v²/c²). Sideways nothing changes. <a href="https://doi.org/10.1002/andp.19053221004">Einstein, 1905</a>.</p>
+          <p>On a ring the particle always flies along the ring. So the way around shrinks, and <a href="https://arxiv.org/abs/gr-qc/0703090">the radius stays as it is</a>. The diameter of the Earth or of a galaxy shrinks only for a particle that flies straight through.</p>
+          <p>Mass does not enter γ: a heavy and a light particle at the same speed see the same. Mass decides how hard it is to reach that speed.</p>
+        </details>
+        <details>
+          <summary>How we know</summary>
+          <p>In a ring at CERN, <a href="https://doi.org/10.1038/268301a0">muons with γ = 29.3 lived about 29 times longer</a> than muons at rest. Seen by the muon its life is normal, and the way is 29 times shorter. Both views give the same number of turns. Take the muon and look.</p>
+          <p>Fast nuclei meet as <a href="https://arxiv.org/abs/1802.04801">flat discs, thinner by γ</a>. That is the picture used to describe collisions of lead at the LHC.</p>
+        </details>
+        <details>
+          <summary>Formulas and limits</summary>
+          <p>Magnets: <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-accel-phys-colliders.pdf">momentum = 0.3 × field × bending radius</a>, in GeV, tesla and metres. Magnets fill only a part of a ring. We take the share of the real machine you started from; it follows from <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-hep-collider-params.pdf">the number and length of its magnets</a>.</p>
+          <p>Radiation: a charge on a circle <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-electromag-relations.pdf">radiates energy on every turn</a>, and light particles far more than heavy ones. We say a ring fails when a particle loses more than 4% per turn. The 4% is our choice; LEP, the largest ring for electrons, <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-accel-phys-colliders.pdf">lost about 3%</a>.</p>
+          <p>The particle carries one unit of charge. A ring larger than the Earth is a thought experiment: nobody can build it, and gravity is left out. Far above the limit, the radiation formula gives only a rough size.</p>
+          <p>Sizes: <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-astrophysical-constants.pdf">the Earth and its orbit</a>; <a href="https://science.nasa.gov/solar-system/kuiper-belt/facts/">Neptune's orbit and the main Kuiper belt</a>, rounded; <a href="https://arxiv.org/abs/astro-ph/9704216">the bright discs of the Milky Way and Andromeda</a>. Fainter stars reach further out.</p>
+          <p><a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="src/collider.js"></script>
+  </body>
+</html>

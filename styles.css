@@ -26,7 +26,7 @@ nav a { color: var(--muted); text-decoration: none; }
 nav a[aria-current] { color: var(--text); border-bottom: 2px solid var(--accent); }
 header label { display: flex; align-items: center; gap: 6px; margin-left: auto; color: var(--muted); }
 
-main:not(.peak) { display: grid; grid-template: "chooser stage" auto "panel stage" 1fr / 400px minmax(0, 1fr); height: calc(100dvh - 44px); }
+main:not(.peak, .collider) { display: grid; grid-template: "chooser stage" auto "panel stage" 1fr / 400px minmax(0, 1fr); height: calc(100dvh - 44px); }
 .stage { grid-area: stage; position: relative; min-height: 0; }
 .chooser { grid-area: chooser; padding: 12px 14px 8px; }
 .panel { grid-area: panel; padding: 4px 14px 20px; overflow-y: auto; }
@@ -78,8 +78,8 @@ td:not(:first-child), th:not(:first-child) { text-align: right; white-space: now
 }
 .visual { margin: 12px 0; padding: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; }
 .visual p { margin: 6px 0 0; }
-.visual .badge { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0 0 6px; }
-.visual .badge p { margin: 0; }
+.badge { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0 0 6px; }
+.badge p { margin: 0; }
 .picture { position: relative; height: 260px; }
 .picture.shows-peak canvas { touch-action: pan-y; }
 .tip, #tip { position: absolute; top: 4px; right: 12px; padding: 3px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; font-size: 12px; pointer-events: none; }
@@ -120,12 +120,33 @@ select, input[type="number"] { padding: 4px 6px; color: var(--text); background:
 input[type="number"] { width: 5.2em; font-size: 16px; }
 .window { margin: 6px 0; }
 
+.collider { display: grid; gap: 4px 28px; grid-template: "sliders pictures" auto "sliders numbers" auto "sliders plot" auto "sliders words" 1fr / 380px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; padding: 12px 16px 28px; }
+.sliders { grid-area: sliders; }
+.sliders h2 { margin-top: 0; }
+.sliders label { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.sliders output { font-weight: 600; text-align: right; }
+.sliders input[type="range"] { width: 100%; height: 28px; margin: 0; }
+.sliders .states { margin: 2px 0 0; }
+.pictures { grid-area: pictures; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pictures canvas { height: 290px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; }
+.pictures .badge { grid-column: 1 / -1; margin: 0; }
+#verdict { grid-column: 1 / -1; min-height: 3em; margin: 0; }
+.numbers { grid-area: numbers; }
+.numbers dl { grid-template-columns: max-content 1fr; font-variant-numeric: tabular-nums; }
+.limits { grid-area: plot; }
+.limits canvas { height: 290px; }
+.words { grid-area: words; }
+
 @media (max-width: 800px) {
+  .collider { display: block; padding: 0 12px 24px; }
+  .pictures { position: sticky; top: 0; z-index: 1; gap: 6px; padding: 8px 0 4px; background: var(--bg); }
+  .pictures canvas { height: 170px; }
+  #verdict { font-size: 13px; min-height: 4.4em; }
   .peak { display: block; padding: 8px 12px 24px; }
   .event canvas { height: 200px; }
   .plot { margin-top: 18px; }
   .chart { flex: none; height: 300px; }
-  main:not(.peak) { display: block; height: auto; }
+  main:not(.peak, .collider) { display: block; height: auto; }
   .stage { height: min(100vw, 52dvh); }
   .chooser { padding: 8px 10px 4px; }
   .tile { padding: 3px 1px 2px; }
