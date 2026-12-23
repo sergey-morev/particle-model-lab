@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { PDG } from "../src/data/pdg.js";
-import { histogram, measure, parseEvents, select } from "../src/physics/peak.js";
+import { histogram, measure, measureWide, naturalShape, parseEvents, select } from "../src/physics/peak.js";
 import { makeRng } from "../src/physics/rng.js";
 
 const raw = readFileSync(new URL("../data/cms-301/dimuon-Jpsi.csv", import.meta.url));
@@ -10,10 +10,14 @@ const events = parseEvents(raw.toString());
 const masses = (cuts) => select(events, cuts).map((e) => e.mass);
 const RANGE = [2, 5];
 
-test("the event file is the one CERN published", () => {
+function adler32(bytes) {
   let [a, b] = [1, 0];
-  for (const byte of raw) { a = (a + byte) % 65521; b = (b + a) % 65521; }
-  assert.equal((b * 65536 + a).toString(16), "a5149946"); // adler32 in the record
+  for (const byte of bytes) { a = (a + byte) % 65521; b = (b + a) % 65521; }
+  return (b * 65536 + a).toString(16).padStart(8, "0");
+}
+
+test("the event file is the one CERN published", () => {
+  assert.equal(adler32(raw), "a5149946"); // from the record
   assert.equal(events.length, 2000);
 });
 
@@ -61,4 +65,53 @@ test("the measurement is right on average on made-up peaks, and its uncertaintie
 test("a window at the edge or with nothing in it gives no particle", () => {
   assert.ok(measure(masses(), [2.05, 2.4], RANGE).problem);
   assert.equal(measure([], [3, 3.2], RANGE).clear, false);
+});
+
+const HIGH = [60, 120];
+const { mass: { value: MZ }, width: { value: GAMMA } } = PDG.particles.Z;
+const pairs = [["Zmumu", "mu", "0d4cfe9f"], ["Zee", "e", "3ad4c332"]].map(([file, id, sum]) => {
+  const bytes = readFileSync(new URL(`../data/cms-545/${file}.csv`, import.meta.url));
+  return { file, sum, bytes, list: parseEvents(bytes.toString(), PDG.particles[id].mass.value) };
+});
+
+test("the Z files are the ones CERN published, with pair masses in the range the record states", () => {
+  for (const { sum, bytes, list } of pairs) {
+    assert.equal(adler32(bytes), sum);
+    assert.equal(list.length, 10000);
+    assert.ok(list.every((e) => e.mass > 60 && e.mass < 120 && e.leptons.every((m) => Number.isFinite(m.crowd))));
+  }
+});
+
+test("the Z is there in muons and electrons alike, for any sensible window", () => {
+  for (const { file, list } of pairs) {
+    const good = select(list, { charges: "opposite", alone: true }).map((e) => e.mass);
+    for (const window of [[86, 96], [84, 98], [82, 100], [80, 98], [86, 100]]) {
+      const found = measureWide(good, window, HIGH, 1);
+      assert.ok(found.clear && Math.abs(found.mass / MZ - 1) < 0.015, `${file} ${window} ${JSON.stringify(found)}`);
+      assert.ok(found.massError >= found.windowError && found.windowError > 0.05);
+    }
+  }
+  assert.equal(measureWide(select(pairs[0].list, { charges: "same" }).map((e) => e.mass), [86, 96], HIGH, 1).clear, false);
+});
+
+test("on made-up Z peaks the mass is right and the natural shape gives back every event", () => {
+  const rng = makeRng(9);
+  const ratios = [];
+  const offs = [];
+  for (let i = 0; i < 200; i++) {
+    const made = [];
+    for (let k = 0; k < 1200; k++) made.push(60 + 60 * rng());
+    for (let k = 0; k < 6000; k++) made.push(MZ + (GAMMA / 2) * Math.tan(Math.PI * (rng() - 0.5)));
+    const window = [86.2, 96.2];
+    const m = measure(made, window, HIGH);
+    offs.push(m.mass - MZ);
+    const shape = naturalShape(m, window, GAMMA);
+    // Height of the curve over its floor, turned back into a number of events.
+    const floor = shape(1e9);
+    ratios.push(((shape(m.mass) - floor) * Math.PI * GAMMA) / 2 / 6000);
+    assert.ok(Math.abs(floor - 20) < 12, `floor ${floor}`);
+  }
+  const mean = (list) => list.reduce((s, x) => s + x) / list.length;
+  assert.ok(Math.abs(mean(offs)) < 0.02, `mass off by ${mean(offs)}`);
+  assert.ok(Math.abs(mean(ratios) - 1) < 0.01, `events back: ${mean(ratios)}`);
 });

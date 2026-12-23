@@ -1,16 +1,25 @@
-// Finding a particle as a peak in the mass of muon pairs.
+// Finding a particle as a peak in the mass of lepton pairs.
 
-// The CSV of CERN Open Data record 301, as published. First and second letter of Type: G is a muon matched from the
-// muon chambers inwards ("global"), T one found in the tracker and confirmed by a chamber hit.
-export function parseEvents(text) {
+// The CSVs of CERN Open Data, as published. Record 301 gives energies and momenta; in its Type, G is a muon matched from
+// the muon chambers inwards ("global") and T one found in the tracker and confirmed by a chamber hit. Record 545 gives
+// pt, eta, phi and the momentum of whatever flew close by. mass: that of one lepton, in GeV, for the files without energies.
+export function parseEvents(text, mass = 0) {
   const [head, ...lines] = text.trim().split(/\r?\n/).map((line) => line.split(","));
   const column = Object.fromEntries(head.map((name, i) => [name, i]));
+  const near = ["iso", "isoTrack", "isoEcal", "isoHcal"].filter((name) => `${name}1` in column);
   return lines.map((cells) => {
-    const muons = ["1", "2"].map((n) => {
-      const [E, px, py, pz, charge] = ["E", "px", "py", "pz", "Q"].map((name) => Number(cells[column[name + n]]));
-      return { p: [E, px, py, pz], pt: Math.hypot(px, py), charge };
+    const leptons = ["1", "2"].map((n) => {
+      const get = (name) => Number(cells[column[name + n]]);
+      const charge = get("Q");
+      if ("E1" in column) {
+        const p = ["E", "px", "py", "pz"].map(get);
+        return { p, pt: Math.hypot(p[1], p[2]), charge };
+      }
+      const [pt, eta, phi] = ["pt", "eta", "phi"].map(get);
+      const p = [Math.hypot(pt * Math.cosh(eta), mass), pt * Math.cos(phi), pt * Math.sin(phi), pt * Math.sinh(eta)];
+      return { p, pt, charge, crowd: near.reduce((s, name) => s + get(name), 0) / pt };
     });
-    return { global: cells[column.Type] === "GG", muons, mass: pairMass(muons[0].p, muons[1].p), published: Number(cells[column.M]) };
+    return { global: cells[column.Type] === "GG", leptons, mass: pairMass(leptons[0].p, leptons[1].p), published: Number(cells[column.M]) };
   });
 }
 
@@ -19,10 +28,13 @@ export function pairMass(a, b) {
   return Math.sqrt(Math.max(0, E * E - x * x - y * y - z * z));
 }
 
-export function select(events, { charges = "any", global = false, pt = 0 } = {}) {
+// A lepton is alone if what flew close by carries less than this share of its own transverse momentum.
+export const ALONE = 0.15;
+
+export function select(events, { charges = "any", global = false, alone = false, pt = 0 } = {}) {
   return events.filter((e) => {
-    const same = e.muons[0].charge === e.muons[1].charge;
-    return (charges === "any" || (charges === "same") === same) && (!global || e.global) && e.muons.every((m) => m.pt >= pt);
+    const same = e.leptons[0].charge === e.leptons[1].charge;
+    return (charges === "any" || (charges === "same") === same) && (!global || e.global) && (!alone || e.leptons.every((m) => m.crowd < ALONE)) && e.leptons.every((m) => m.pt >= pt);
   });
 }
 
@@ -54,4 +66,25 @@ export function measure(masses, [a, b], [from, to]) {
   const mass = middle + (inside.reduce((s, m) => s + m - middle, 0) - pull) / signal;
   const spread = inside.reduce((s, m) => s + (m - mass) ** 2, 0) + (sides / 4) * (middle - mass) ** 2 + sides * (width / 24) ** 2;
   return { inside: inside.length, background, signal, error, clear: true, mass, massError: Math.sqrt(spread) / signal };
+}
+
+// A wide peak leans on the window: its tails reach the strips, and an off-centre window cuts one side short. So the window
+// is also tried one step to each side, and the larger change in mass joins the uncertainty.
+export function measureWide(masses, [a, b], range, step) {
+  const found = measure(masses, [a, b], range);
+  if (!found.clear) return found;
+  const tries = [-step, step].map((d) => measure(masses, [a + d, b + d], range)).filter((m) => m.clear);
+  const windowError = Math.max(0, ...tries.map((m) => Math.abs(m.mass - found.mass)));
+  return { ...found, windowError, massError: Math.hypot(found.massError, windowError) };
+}
+
+// The peak a perfect detector would show: a Breit-Wigner of full width `gamma` at the measured mass, on an even background.
+// Returns events per GeV. Its tails outside the window [a, b] are put back, because the strips took them for background.
+export function naturalShape({ signal, background, mass }, [a, b], gamma) {
+  const share = (low, high) => (Math.atan((2 * (high - mass)) / gamma) - Math.atan((2 * (low - mass)) / gamma)) / Math.PI;
+  const width = b - a;
+  const tails = (share(a - width, a) + share(b, b + width)) / 2;
+  const total = signal / (share(a, b) - tails);
+  const floor = Math.max(0, background - total * tails) / width;
+  return (m) => floor + (total * gamma) / (2 * Math.PI) / ((m - mass) ** 2 + gamma ** 2 / 4);
 }

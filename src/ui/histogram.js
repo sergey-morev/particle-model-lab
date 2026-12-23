@@ -1,10 +1,10 @@
 // A histogram with a window the reader drags out over it.
-const SNAP = 0.01; // GeV
 const PAD = { left: 38, right: 10, top: 12, bottom: 34 };
 
 export function createHistogram(canvas, tip, onWindow) {
   const ctx = canvas.getContext("2d");
-  let data = { bins: [], range: [2, 5], width: 0.05, window: null };
+  // snap: the smallest step of the window; ticks: distance between axis labels; curve: events per GeV at a mass, or null.
+  let data = { bins: [], range: [2, 5], width: 0.05, window: null, snap: 0.01, ticks: 0.5, label: "", curve: null };
   let hover = -1;
   let frame = 0;
   let box = { w: 0, h: 0 };
@@ -14,7 +14,7 @@ export function createHistogram(canvas, tip, onWindow) {
   const massAt = (e) => {
     const x = e.clientX - canvas.getBoundingClientRect().left;
     const m = data.range[0] + ((x - PAD.left) / (box.w - PAD.left - PAD.right)) * span();
-    return Math.min(data.range[1], Math.max(data.range[0], Math.round(m / SNAP) * SNAP));
+    return Math.min(data.range[1], Math.max(data.range[0], Math.round(m / data.snap) * data.snap));
   };
 
   function draw() {
@@ -27,8 +27,16 @@ export function createHistogram(canvas, tip, onWindow) {
     const style = getComputedStyle(document.documentElement);
     const colour = (name) => style.getPropertyValue(`--${name}`).trim();
     const floor = box.h - PAD.bottom;
-    const most = Math.max(4, ...data.bins);
-    const step = [1, 2, 5, 10, 20, 50, 100].find((s) => most / s <= 5) ?? 200;
+    const curve = [];
+    if (data.curve && data.window) {
+      const [a, b] = data.window;
+      for (let i = 0; i <= 200; i++) {
+        const m = a + ((b - a) * i) / 200;
+        curve.push([m, data.curve(m) * data.width]);
+      }
+    }
+    const most = Math.max(4, ...data.bins, ...curve.map(([, n]) => n));
+    const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((s) => most / s <= 5) ?? 2000;
     const top = Math.ceil(most / step) * step;
     const Y = (n) => floor - (n / top) * (floor - PAD.top);
 
@@ -63,10 +71,17 @@ export function createHistogram(canvas, tip, onWindow) {
       ctx.fillRect(l + 0.5, Y(n), Math.max(1, r - l - 1), floor - Y(n));
       ctx.globalAlpha = 1;
     });
+    if (curve.length) {
+      ctx.beginPath();
+      for (const [m, n] of curve) ctx.lineTo(X(m), Y(n));
+      ctx.strokeStyle = colour("text");
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
     ctx.fillStyle = colour("muted");
     ctx.textAlign = "center";
-    for (let m = data.range[0]; m <= data.range[1] + 1e-9; m += 0.5) ctx.fillText(m.toFixed(1), X(m), floor + 15);
-    ctx.fillText("Mass of the muon pair, GeV", PAD.left + (box.w - PAD.left - PAD.right) / 2, floor + 30);
+    for (let m = data.range[0]; m <= data.range[1] + 1e-9; m += data.ticks) ctx.fillText(m.toFixed(data.ticks < 1 ? 1 : 0), X(m), floor + 15);
+    ctx.fillText(data.label, PAD.left + (box.w - PAD.left - PAD.right) / 2, floor + 30);
   }
 
   const redraw = () => {
@@ -83,14 +98,15 @@ export function createHistogram(canvas, tip, onWindow) {
   canvas.addEventListener("pointermove", (e) => {
     if (from !== null) {
       const to = massAt(e);
-      if (Math.abs(to - from) >= 2 * SNAP) onWindow([Math.min(from, to), Math.max(from, to)]);
+      if (Math.abs(to - from) >= 2 * data.snap) onWindow([Math.min(from, to), Math.max(from, to)]);
     }
     const i = Math.floor((massAt(e) - data.range[0]) / data.width + 1e-9);
     hover = i >= 0 && i < data.bins.length ? i : -1;
     tip.hidden = hover < 0;
     if (hover >= 0) {
       const m = data.range[0] + i * data.width;
-      tip.textContent = `${m.toFixed(2)}–${(m + data.width).toFixed(2)} GeV: ${data.bins[i]} events`;
+      const digits = data.snap < 0.1 ? 2 : 1;
+      tip.textContent = `${m.toFixed(digits)}–${(m + data.width).toFixed(digits)} GeV: ${data.bins[i]} events`;
     }
     redraw();
   });

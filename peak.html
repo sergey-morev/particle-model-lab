@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Find the peak · Particle Model Lab</title>
-    <meta name="description" content="Find a particle yourself in 2000 real muon-pair events recorded by CMS at the LHC in 2010.">
+    <meta name="description" content="Find a particle yourself in real events recorded by CMS at the LHC in 2010 and 2011.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
     <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
     <link rel="stylesheet" href="styles.css">
@@ -21,7 +21,7 @@
     <main class="peak">
       <section class="event" aria-label="One event">
         <canvas id="detector"></canvas>
-        <p id="sum">Loading 2000 events…</p>
+        <p id="sum">Loading the events…</p>
         <div class="buttons">
           <button type="button" id="one" disabled>Next event</button>
           <button type="button" id="more" disabled>Add 100</button>
@@ -29,27 +29,33 @@
         </div>
       </section>
       <section class="plot">
-        <h2>Real collisions, CMS, 2010</h2>
-        <p>Each event holds two muons. If they came from one particle, their mass together is that particle's mass. Collect events, clean them, and look for a pile-up.</p>
-        <div class="chart"><canvas id="chart" role="img" aria-label="Histogram of muon pair masses from 2 to 5 GeV"></canvas><span id="tip" hidden></span></div>
+        <h2>Real collisions, CMS, <span id="year">2010</span></h2>
+        <label>Events <select id="set">
+          <option value="low">Muon pairs, 2 to 5 GeV</option>
+          <option value="high-muons">Muon pairs, 60 to 120 GeV</option>
+          <option value="high-electrons">Electron pairs, 60 to 120 GeV</option>
+        </select></label>
+        <p>Each event holds two <span class="lepton">muon</span>s. If they came from one particle, their mass together is that particle's mass. Collect events, clean them, and look for a pile-up.</p>
+        <div class="chart"><canvas id="chart" role="img"></canvas><span id="tip" hidden></span></div>
         <p id="count" aria-live="polite"></p>
       </section>
       <section class="cuts">
         <h3>Clean the events</h3>
         <fieldset>
-          <legend>Charges of the two muons</legend>
+          <legend>Charges of the two <span class="lepton">muon</span>s</legend>
           <label><input type="radio" name="charges" value="any" checked> any</label>
           <label><input type="radio" name="charges" value="opposite"> opposite</label>
           <label><input type="radio" name="charges" value="same"> same</label>
         </fieldset>
-        <label><input type="checkbox" id="global"> Both muons tracked right through the muon chambers</label>
-        <label for="pt">Each muon's sideways momentum at least <output id="ptText">0.0 GeV</output></label>
-        <input type="range" id="pt" min="0" max="6" step="0.5" value="0">
-        <label>Bar width <select id="width"><option value="0.02">20 MeV</option><option value="0.05" selected>50 MeV</option><option value="0.1">100 MeV</option></select></label>
+        <label data-for="low"><input type="checkbox" id="global"> Both muons tracked right through the muon chambers</label>
+        <label data-for="high-muons high-electrons" hidden><input type="checkbox" id="alone"> <span>Both <span class="lepton">muon</span>s fly alone: little else close by</span></label>
+        <label for="pt"><span>Each <span class="lepton">muon</span>'s sideways momentum at least <output id="ptText">0.0 GeV</output></span></label>
+        <input type="range" id="pt" min="0" value="0">
+        <label>Bar width <select id="width"></select></label>
       </section>
       <section class="result">
         <h3>Measure the peak</h3>
-        <p class="window">Window from <input type="number" id="from" min="2" max="5" step="0.01" aria-label="Window from, GeV"> to <input type="number" id="to" min="2" max="5" step="0.01" aria-label="Window to, GeV"> GeV</p>
+        <p class="window">Window from <input type="number" id="from" aria-label="Window from, GeV"> to <input type="number" id="to" aria-label="Window to, GeV"> GeV</p>
         <p id="result" aria-live="polite"></p>
         <div id="candidates" hidden>
           <p>Which particle is it?</p>
@@ -59,14 +65,26 @@
         <details>
           <summary>Why the cuts work</summary>
           <p>A neutral particle must give opposite charges. Same-charge pairs are chance pairs, so they show what the background looks like.</p>
-          <p>Many particles can leave a hit that passes for a slow muon. Asking for a full track in the muon chambers throws out most of them, and some real muons with them.</p>
+          <p data-for="low">Many particles can leave a hit that passes for a slow muon. Asking for a full track in the muon chambers throws out most of them, and some real muons with them.</p>
+          <p data-for="high-muons high-electrons" hidden>A jet can hold a <span class="lepton">muon</span> too, or something that passes for one, but then other particles fly close to it. The <span class="lepton">muon</span>s of a heavy particle fly alone. The cut keeps those whose close company carries less than 15% of their own sideways momentum.</p>
+          <p data-for="high-electrons" hidden>Look for a small peak in same-charge pairs. An electron can radiate a photon that turns into new electrons, and the detector then sometimes reads the wrong charge.</p>
           <p>You tuned the cuts while looking at the peak. Real analyses avoid that, because it can make a peak out of chance.</p>
+        </details>
+        <details data-for="high-muons high-electrons" hidden>
+          <summary>What a wide peak tells you</summary>
+          <p>The shorter a particle lives, the less sharply its mass is set. The Z dies so fast that its peak has a width of its own, 2.5 GeV at half height.</p>
+          <p>Every way to decay makes a particle live shorter and its peak wider, even decays nobody sees. That is how experiments at the LEP collider counted the kinds of light neutrino: 2.984 ± 0.008, so three.</p>
+          <p>Compare muons with electrons. The peak sits at the same mass, because the Z does not tell them apart.</p>
         </details>
         <details>
           <summary>Data, papers and limits</summary>
-          <p>Data: <a href="https://opendata.cern.ch/record/301">J/psi to two muons from 2010</a>, CMS, CERN Open Data, CC0. The file is used unchanged. CMS chose these events for teaching, with pair masses from 2 to 5 GeV; they do not suit a real measurement of rates.</p>
-          <p>Papers: discovery by <a href="https://doi.org/10.1103/PhysRevLett.33.1404">Aubert et al.</a> and <a href="https://doi.org/10.1103/PhysRevLett.33.1406">Augustin et al.</a>, 1974; <a href="https://arxiv.org/abs/1011.4193">the CMS measurement</a>; <a href="https://arxiv.org/abs/1206.4071">how CMS finds muons</a>. Masses: Particle Data Group, 2026.</p>
-          <p>The picture shows the detector along the beam. Many of these muons fly towards its ends, so short or curled tracks are normal. Your mass uncertainty covers counting only, not the calibration of the detector.</p>
+          <p data-for="low">Data: <a href="https://opendata.cern.ch/record/301">J/psi to two muons from 2010</a>, CMS, CERN Open Data, CC0. The file is used unchanged. CMS chose these events for teaching, with pair masses from 2 to 5 GeV; they do not suit a real measurement of rates.</p>
+          <p data-for="low">Papers: discovery by <a href="https://doi.org/10.1103/PhysRevLett.33.1404">Aubert et al.</a> and <a href="https://doi.org/10.1103/PhysRevLett.33.1406">Augustin et al.</a>, 1974; <a href="https://arxiv.org/abs/1011.4193">the CMS measurement</a>; <a href="https://arxiv.org/abs/1206.4071">how CMS finds muons</a>. Masses: Particle Data Group, 2026.</p>
+          <p data-for="high-muons high-electrons" hidden>Data: <a href="https://opendata.cern.ch/record/545">events derived from the 2011 lepton data</a>, CMS, CERN Open Data, CC0. The files are used unchanged: 10,000 pairs of each kind, chosen by CMS for teaching, with pair masses from 60 to 120 GeV.</p>
+          <p data-for="high-muons high-electrons" hidden>Papers: discovery by <a href="https://doi.org/10.1016/0370-2693(83)90188-0">UA1</a> and <a href="https://doi.org/10.1016/0370-2693(83)90744-X">UA2</a>, 1983; <a href="https://arxiv.org/abs/hep-ex/0509008">the LEP measurement</a>; <a href="https://arxiv.org/abs/1107.4789">how CMS picks Z events</a>. Masses and widths: Particle Data Group, 2026.</p>
+          <p>The picture shows the detector along the beam. Many of these particles fly towards its ends, so short or curled tracks are normal.</p>
+          <p data-for="low">Your mass uncertainty covers counting only, not the calibration of the detector.</p>
+          <p data-for="high-muons high-electrons" hidden>The count comes out low, because the edges of the wide peak reach into the strips and pass for background. The mass uncertainty covers counting and the choice of window, not the calibration of the detector or photons the <span class="lepton">muon</span>s radiate away, which pull the mass down.</p>
           <p><a href="REFERENCES.csv">All references</a></p>
         </details>
       </section>

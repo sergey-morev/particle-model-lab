@@ -1,6 +1,6 @@
 # Project brief
 
-Status: two levels built. Started from an ideas note of 23 Dec 2026.
+Status: two levels built, the second with the J/ψ and the Z. Started from an ideas note of 23 Dec 2026.
 
 **Goal.** An interactive particle-physics sandbox on open data from accelerator experiments (CERN, Fermilab, KEK and others). A first-year student opens it and says "so that's how it works"; a PhD student finds a level that is hard. Every level names its paper and its dataset.
 
@@ -12,7 +12,8 @@ Status: two levels built. Started from an ideas note of 23 Dec 2026.
 | Year 1 | Cloud chamber: reads charge and momentum off a curved track | to choose |
 | Year 1–2 | Second floor: builds mesons and baryons from quarks | PDG 2026 |
 | Year 2–3 | Finds the J/ψ as a peak in real events: cleans them, measures the mass, names the particle. Built | CMS open data, record 301, CC0 |
-| Year 2–3 | The same with the Z and the Higgs | CMS open data, records 545, 5200, 5201. Small CSV files, CC0 |
+| Year 2–3 | The same with the Z, in muons and in electrons: a wide peak, and what its width says. Built | CMS open data, record 545, CC0 |
+| Year 2–3 | The same with the Higgs | CMS open data, record 5200, CC0 |
 | Master's | Counts B⁺ against B⁻ in decays to three hadrons and finds where they differ | LHCb, CERN Open Data record 4900. 1.1 GB of ROOT files: needs a small extract made offline |
 | PhD | The 750 GeV bump: finds it, computes its significance, then adds the next year's data | ATLAS and CMS papers are listed; source of the numbers to choose |
 
@@ -33,6 +34,8 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 - Higgs decays that nobody has measured one by one (12%) are drawn as two gluons and labelled so.
 - Peak level: background from two strips beside the window, with a correction for its slope; checked on made-up peaks. The uncertainty covers counting only.
 - The CMS file marks each pair GG or GT. We take GT to mean that the first muon is the global one; the momenta agree with that, the record does not say it.
+- Z: the peak is wide, so the answer depends on the window (about 0.2 GeV per 1 GeV of shift, against 0.03 GeV from counting). That change is added to the uncertainty. No curve is fitted. The line drawn after naming the Z is a plain Breit–Wigner of PDG width at the reader's own mass, without detector blur.
+- Z: we take `iso` in record 545 to be in GeV, like the electron columns; the record gives no unit.
 - The detector has the rough sizes and field of CMS. No energy loss, no endcaps.
 
 ## Code
