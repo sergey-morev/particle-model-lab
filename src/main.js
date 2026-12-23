@@ -3,7 +3,7 @@ import { TILES } from "./data/table.js";
 import { chooseChannel, drop, meanLife } from "./physics/decay.js";
 import { makeRng } from "./physics/rng.js";
 import { facts, outcome, tally } from "./ui/panel.js";
-import { colourOf, createView } from "./ui/view.js";
+import { createView } from "./ui/view.js";
 
 const $ = (id) => document.getElementById(id);
 const rng = makeRng(crypto.getRandomValues(new Uint32Array(1))[0]);
@@ -27,7 +27,7 @@ function launch(tile) {
   const scene = view.show(event, wait, rng);
   facts($("facts"), tile, id);
   outcome($("outcome"), event);
-  $("missing").textContent = scene.missing > 1e-3 ? `Missing momentum (white arrow): ${Number(scene.missing.toPrecision(2))} GeV. The neutrinos took it.` : "";
+  $("missing").textContent = scene.missing > 1e-3 ? `Missing momentum (the arrow): ${Number(scene.missing.toPrecision(2))} GeV. The neutrinos took it.` : "";
   tally($("tally"), id, countsOf(id));
   $("again").hidden = false;
   $("hundred").hidden = !event.channel;
@@ -97,5 +97,11 @@ $("antimatter").addEventListener("change", (e) => {
   antimatter = e.target.checked;
   drawTable();
 });
-for (const key of document.querySelectorAll("[data-kind]")) key.style.setProperty("--c", colourOf(key.dataset.kind));
+$("dark").checked = document.documentElement.dataset.theme === "dark";
+$("dark").addEventListener("change", (e) => {
+  const theme = e.target.checked ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("pml-theme", theme); } catch { /* private mode: the choice lasts until reload */ }
+  view.retheme();
+});
 drawTable();

@@ -1,16 +1,22 @@
 import { species } from "../data/species.js";
 import { LAYERS, stopFor, trace } from "../physics/tracks.js";
 
-const COLOURS = { electron: "#7fd4ff", photon: "#ffd166", muon: "#8ef0a4", "charged hadron": "#ff9b85", "neutral hadron": "#c9a0ff", neutrino: "#8a8f98" };
-const RINGS = ["#8edbc8", "#7fd4ff", "#ff9b85", "#8ef0a4"];
+const NAMES = ["bg", "text", "muted", "accent", "electron", "photon", "muon", "charged-hadron", "neutral-hadron", "neutrino"];
+const RINGS = ["accent", "electron", "charged-hadron", "muon"];
 const FLIGHT = 1300; // ms for the products to cross the picture
-export const colourOf = (kind) => COLOURS[kind];
+
+// The colours of the current theme, from styles.css.
+function readColours() {
+  const style = getComputedStyle(document.documentElement);
+  return Object.fromEntries(NAMES.map((name) => [name.replace("-", " "), style.getPropertyValue(`--${name}`).trim()]));
+}
 
 // Half of the picture, in metres. Slow products curl up near the centre, so the muon needs a close look.
 const reachOf = (id) => ({ 13: 0.12, 15: 2.1, 11: 2.1, 22: 2.1 })[Math.abs(id)] ?? 7.8;
 
 export function createView(canvas) {
   const ctx = canvas.getContext("2d");
+  let colours = readColours();
   let scene = null;
   let showInvisible = true;
   let frame = 0;
@@ -34,20 +40,21 @@ export function createView(canvas) {
     ctx.clearRect(0, 0, w, h);
 
     LAYERS.forEach((layer, i) => {
+      const ring = colours[RINGS[i].replace("-", " ")];
       ctx.beginPath();
       ctx.arc(X(0), Y(0), layer.to * k, 0, 2 * Math.PI);
       if (layer.from) {
         ctx.moveTo(X(layer.from), Y(0));
         ctx.arc(X(0), Y(0), layer.from * k, 0, 2 * Math.PI, true);
       }
-      ctx.fillStyle = `${RINGS[i]}14`;
+      ctx.fillStyle = `${ring}14`;
       ctx.fill();
-      ctx.strokeStyle = `${RINGS[i]}40`;
+      ctx.strokeStyle = `${ring}40`;
       ctx.lineWidth = 1;
       ctx.stroke();
       const top = (layer.from + layer.to) / 2;
       if (i && top < reach * 1.02 && (layer.to - layer.from) * k > 14) {
-        ctx.fillStyle = `${RINGS[i]}b0`;
+        ctx.fillStyle = `${ring}`;
         ctx.font = "10px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText(layer.name, X(0), Y(top) + 3);
@@ -62,7 +69,7 @@ export function createView(canvas) {
       const pulse = 7 + 2 * Math.sin(now / 90);
       ctx.beginPath();
       ctx.arc(X(0), Y(0), pulse, 0, 7);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = colours.text;
       ctx.fill();
       ctx.font = "600 15px system-ui, sans-serif";
       ctx.textAlign = "left";
@@ -77,7 +84,7 @@ export function createView(canvas) {
       const upTo = Math.min(t.points.length, Math.max(2, Math.ceil((front / t.length) * t.points.length)));
       ctx.beginPath();
       for (let i = 0; i < upTo; i++) ctx[i ? "lineTo" : "moveTo"](X(t.points[i][0]), Y(t.points[i][1]));
-      ctx.strokeStyle = COLOURS[t.kind];
+      ctx.strokeStyle = colours[t.kind];
       ctx.lineWidth = t.kind === "neutrino" ? 1.2 : 1.8;
       ctx.setLineDash({ neutrino: [2, 5], photon: [6, 4], "neutral hadron": [6, 4] }[t.kind] ?? []);
       ctx.stroke();
@@ -87,7 +94,7 @@ export function createView(canvas) {
       if (t.hit) {
         ctx.beginPath();
         ctx.arc(X(x), Y(y), 2.5 + 2 * Math.log10(1 + t.energy * 4), 0, 7);
-        ctx.fillStyle = `${COLOURS[t.kind]}90`;
+        ctx.fillStyle = `${colours[t.kind]}90`;
         ctx.fill();
       }
       labels.push(t);
@@ -109,9 +116,9 @@ export function createView(canvas) {
       while (taken.some(([a, b]) => Math.abs(a - px) < 24 && Math.abs(b - py) < 14)) py += py > h / 2 ? -14 : 14;
       taken.push([px, py]);
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "#090909";
+      ctx.strokeStyle = colours.bg;
       ctx.strokeText(t.name, px, py);
-      ctx.fillStyle = COLOURS[t.kind];
+      ctx.fillStyle = colours[t.kind];
       ctx.fillText(t.name, px, py);
     }
   }
@@ -121,7 +128,7 @@ export function createView(canvas) {
     const [x, y] = [Math.cos(scene.missingAt) * length, Math.sin(scene.missingAt) * length];
     const [a, b] = [X(x), Y(y)];
     const tip = Math.atan2(b - Y(0), a - X(0));
-    ctx.strokeStyle = ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = ctx.fillStyle = colours.text;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(X(0), Y(0));
@@ -136,7 +143,7 @@ export function createView(canvas) {
 
   function scaleBar(h, k, reach) {
     const metres = reach < 0.5 ? 0.05 : reach < 5 ? 0.5 : 2;
-    ctx.fillStyle = ctx.strokeStyle = "#999999";
+    ctx.fillStyle = ctx.strokeStyle = colours.muted;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(12, h - 22);
@@ -173,6 +180,10 @@ export function createView(canvas) {
       scene = { id: event.id, tracks, reach, wait, born: performance.now(), longest: Math.max(...tracks.map((t) => t.length)), missing: Math.hypot(px, py), missingAt: Math.atan2(py, px) };
       redraw();
       return scene;
+    },
+    retheme() {
+      colours = readColours();
+      redraw();
     },
     setInvisible(on) {
       showInvisible = on;
