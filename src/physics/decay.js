@@ -7,7 +7,7 @@ import { hadronise, splitGluon } from "./jets.js";
 export const C = 299792458; // m/s
 export const LAUNCH = 2; // GeV, for particles that never decay
 export const PARTON = 45; // GeV, for each of two quarks or gluons
-export const REACH = 7.4; // m; what lives longer than this is left to the detector
+const REACH = 7.4; // m; what lives longer than this is left to the detector
 
 const lifeOf = { 13: PDG.particles.mu.life.value, 15: PDG.particles.tau.life.value, 24: PDG.particles.W.lifeFromWidth, 23: PDG.particles.Z.lifeFromWidth, 25: PDG.particles.H.lifeFromWidth, 6: PDG.particles.t.lifeFromWidth };
 export const meanLife = (id) => lifeOf[Math.abs(id)] ?? null;

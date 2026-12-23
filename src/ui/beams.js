@@ -1,26 +1,9 @@
 // The drawings of the beam level: the two beams, one collision seen along the beam, and the Z curve.
+import { colour, prepare, say, still } from "./canvas.js";
 import * as format from "./format.js";
 
-const still = matchMedia("(prefers-reduced-motion: reduce)");
-const colour = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 const PAINT = { hadron: "charged-hadron", b: "quark", electron: "electron", muon: "muon" };
 
-function prepare(canvas) {
-  const { clientWidth: w, clientHeight: h } = canvas;
-  const ratio = Math.min(devicePixelRatio || 1, 3);
-  const [width, height] = [Math.round(w * ratio), Math.round(h * ratio)];
-  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  ctx.textAlign = "center";
-  return { ctx, w, h };
-}
-const say = (ctx, text, x, y, name = "text", font = "12px") => {
-  ctx.fillStyle = colour(name);
-  ctx.font = `${font} system-ui, sans-serif`;
-  ctx.fillText(text, x, y);
-};
 const dot = (ctx, x, y, r) => {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, 7);
@@ -43,13 +26,13 @@ export function createBeams(canvas) {
   function draw(t) {
     const { ctx, w, h } = prepare(canvas);
     const [x, y, r] = [w / 2, h / 2, Math.min(w, h) / 2 - 22];
-    const s = still.matches ? 0.55 : (t / 1600) % 1; // from one meeting to the next: half a turn
+    const s = still() ? 0.55 : (t / 1600) % 1; // from one meeting to the next: half a turn
     ctx.lineWidth = 8;
     ctx.strokeStyle = colour("border");
     ctx.beginPath();
     ctx.arc(x, y, r, 0, 7);
     ctx.stroke();
-    const half = still.matches ? 0 : Math.floor(t / 1600) % 2;
+    const half = still() ? 0 : Math.floor(t / 1600) % 2;
     now.beams.forEach((beam, i) => {
       const [way, paint] = [i ? -1 : 1, i ? "force" : "electron"];
       const angle = Math.PI * (half + s) * way - Math.PI / 2;
@@ -65,13 +48,13 @@ export function createBeams(canvas) {
       say(ctx, beam.short, x + (i ? 1 : -1) * r * 0.5, y + r * 0.58, paint, "600 15px");
       if (beam.anti) ctx.fillRect(x + (i ? 1 : -1) * r * 0.5 - 4, y + r * 0.58 - 11, 8, 1.5);
     });
-    if (s > 0.94 || (s < 0.06 && !still.matches)) {
+    if (s > 0.94 || (s < 0.06 && !still())) {
       ctx.fillStyle = colour("higgs");
       dot(ctx, x, y, 9);
     }
     say(ctx, now.ring, x, y - r * 0.62, "text", "600 14px");
     say(ctx, `${format.length(now.around)} around`, x, y - r * 0.62 + 16, "muted", "11px");
-    if (!still.matches) frame = requestAnimationFrame(draw);
+    if (!still()) frame = requestAnimationFrame(draw);
   }
   const redraw = () => {
     cancelAnimationFrame(frame);
@@ -88,7 +71,7 @@ export function createEvent(canvas) {
   function draw(t) {
     const { ctx, w, h } = prepare(canvas);
     const [x, y, r] = [w / 2, h / 2 - 6, Math.min(w, h) / 2 - 24];
-    const grown = still.matches ? 1 : Math.min(1, Math.max(0, (t - began) / 500));
+    const grown = still() ? 1 : Math.min(1, Math.max(0, (t - began) / 500));
     ctx.strokeStyle = colour("border");
     ctx.lineWidth = 1.5;
     for (const part of [0.35, 0.7, 1]) {

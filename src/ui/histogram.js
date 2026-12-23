@@ -1,8 +1,9 @@
+import { colour, prepare } from "./canvas.js";
+
 // A histogram with a window the reader drags out over it.
 const PAD = { left: 38, right: 10, top: 12, bottom: 34 };
 
 export function createHistogram(canvas, tip, onWindow) {
-  const ctx = canvas.getContext("2d");
   // snap: the smallest step of the window; ticks: distance between axis labels; curve: events per GeV at a mass, or null.
   let data = { bins: [], range: [2, 5], width: 0.05, window: null, snap: 0.01, ticks: 0.5, label: "", curve: null };
   let hover = -1;
@@ -18,14 +19,8 @@ export function createHistogram(canvas, tip, onWindow) {
   };
 
   function draw() {
-    const rect = canvas.getBoundingClientRect();
-    const ratio = Math.min(devicePixelRatio || 1, 3);
-    box = { w: rect.width, h: rect.height };
-    canvas.width = Math.round(box.w * ratio);
-    canvas.height = Math.round(box.h * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const style = getComputedStyle(document.documentElement);
-    const colour = (name) => style.getPropertyValue(`--${name}`).trim();
+    const { ctx, ...size } = prepare(canvas);
+    box = size;
     const floor = box.h - PAD.bottom;
     const curve = [];
     if (data.curve && data.window) {
@@ -40,8 +35,6 @@ export function createHistogram(canvas, tip, onWindow) {
     const top = Math.ceil(most / step) * step;
     const Y = (n) => floor - (n / top) * (floor - PAD.top);
 
-    ctx.clearRect(0, 0, box.w, box.h);
-    ctx.font = "11px system-ui, sans-serif";
     if (data.window) {
       const [a, b] = data.window;
       const strip = (from, to, alpha) => {

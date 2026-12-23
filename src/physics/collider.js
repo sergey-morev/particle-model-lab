@@ -7,7 +7,7 @@ import { ALPHA } from "./waves.js";
 const BEND = C / 1e9; // p [GeV/c] = 0.2998 B [T] R [m]
 const HBARC = 1.973269804e-16; // GeV m
 export const FILL = (1232 * 14.3) / 26659; // share of the LHC ring filled with bending magnets, PDG 2026 table 32.4
-export const LOSS_LIMIT = 0.04; // share of its energy a particle may radiate per turn; our choice, LEP lost about 3%
+const LOSS_LIMIT = 0.04; // share of its energy a particle may radiate per turn; our choice, LEP lost about 3%
 
 export const gamma = (u) => Math.hypot(1, u);
 export const beta = (u) => u / gamma(u);

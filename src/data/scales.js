@@ -6,7 +6,7 @@ const AU = 149597870700; // m
 const KPC = 3.0856775814913673e19; // m
 const mass = (name) => PDG.particles[name].mass.value;
 
-export const PROTON = 0.93827208943; // GeV, PDG 2026 table of constants
+export const PROTON = mass("p");
 export const MASSES = [["electron", mass("e")], ["muon", mass("mu")], ["proton", PROTON]];
 export const MUON_LIFE = PDG.particles.mu.life.value; // s
 
