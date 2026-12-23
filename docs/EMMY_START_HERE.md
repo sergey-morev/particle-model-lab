@@ -26,4 +26,6 @@ She messages you with a goal and, if there is one, a limit. Answer with a plan i
 6. The page says aloud what is simplified.
 7. A new gate, register or document is added only after something really broke.
 8. Test what you changed once, the full suite once at the end. Look at the page on a phone-sized screen before a PR.
-9. Keep docs short. The budget is limited.
+9. No addresses in comments (code, commits, GitHub): no emails, local paths, server or session links. Sources go in REFERENCES.csv.
+10. Security is yours too: no secrets in the repository, no new dependency without a reason, CI read-only with pinned actions, page text never inserted as HTML.
+11. Keep docs short. The budget is limited.
