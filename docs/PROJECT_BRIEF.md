@@ -1,6 +1,6 @@
 # Project brief
 
-Status: three levels built: dropping particles, finding a peak (J/ψ and Z), building a collider. Started from an ideas note of 23 Dec 2026.
+Status: four levels built: dropping particles, finding a peak (J/ψ and Z), finding the Higgs, building a collider. Started from an ideas note of 23 Dec 2026.
 
 **Goal.** An interactive particle-physics sandbox on open data from accelerator experiments (CERN, Fermilab, KEK and others). A first-year student opens it and says "so that's how it works"; a PhD student finds a level that is hard. Every level names its paper and its dataset.
 
@@ -14,7 +14,7 @@ Status: three levels built: dropping particles, finding a peak (J/ψ and Z), bui
 | Year 1–2 | Second floor: builds mesons and baryons from quarks | PDG 2026 |
 | Year 2–3 | Finds the J/ψ as a peak in real events: cleans them, measures the mass, names the particle. Built | CMS open data, record 301, CC0 |
 | Year 2–3 | The same with the Z, in muons and in electrons: a wide peak, and what its width says. Built | CMS open data, record 545, CC0 |
-| Year 2–3 | The same with the Higgs | CMS open data, record 5200, CC0 |
+| Year 2–3 | Looks for the Higgs in four leptons: checks the Z first, then asks how often chance alone makes such a bump, here or anywhere. Built | CMS open data, record 5200, CC0 |
 | Master's | Counts B⁺ against B⁻ in decays to three hadrons and finds where they differ | LHCb, CERN Open Data record 4900. 1.1 GB of ROOT files: needs a small extract made offline |
 | PhD | The 750 GeV bump: finds it, computes its significance, then adds the next year's data | ATLAS and CMS papers are listed; source of the numbers to choose |
 
@@ -37,6 +37,7 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 - The CMS file marks each pair GG or GT. We take GT to mean that the first muon is the global one; the momenta agree with that, the record does not say it.
 - Z: the peak is wide, so the answer depends on the window (about 0.2 GeV per 1 GeV of shift, against 0.03 GeV from counting). That change is added to the uncertainty. No curve is fitted. The line drawn after naming the Z is a plain Breit–Wigner of PDG width at the reader's own mass, without detector blur.
 - Z: we take `iso` in record 545 to be in GeV, like the electron columns; the record gives no unit.
+- Higgs: the chance is exact for events thrown evenly into the window and two strips as wide, so the error of the background is counted in. In the window of the CMS paper (121.5 to 130.5 GeV) our 278 events give 2.7 sigma, not 5; anywhere from 104 to 166 GeV chance does as well in about 5% of plays. The page says so. The second test repeats the search over 104 to 166 GeV on evenly spread events.
 - Collider: lengths shrink by γ along the motion only, so for the ring it is the way around, not the diameter. The diameter shrinks for a straight flight through. Linked sliders keep the particle on the ring: it goes as fast as magnets and radiation allow. A loss of 4% per turn is where we say a ring fails; LEP lost about 3%. Rings larger than the Earth are thought experiments.
 - The detector has the rough sizes and field of CMS. No energy loss, no endcaps.
 
