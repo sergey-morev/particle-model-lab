@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Particle Model Lab</title>
+    <meta name="description" content="Drop a particle into a detector and watch it live, decay and leave tracks, with the odds published by the Particle Data Group.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%238edbc8' stroke-width='2'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <span>Year 1 · Drop a particle</span>
+    </header>
+    <main>
+      <section class="stage" aria-label="Detector, seen along the beam">
+        <canvas id="detector"></canvas>
+        <p id="hint">Drag a particle here, or tap it.</p>
+      </section>
+      <section class="chooser" aria-label="Standard Model">
+        <div id="table"></div>
+        <div class="switches">
+          <label><input type="checkbox" id="antimatter"> Antiparticles</label>
+          <label><input type="checkbox" id="invisible" checked> Show neutrinos</label>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="buttons">
+          <button type="button" id="again" hidden>Drop again</button>
+          <button type="button" id="hundred" hidden>Drop 100 more</button>
+        </div>
+        <p id="outcome" aria-live="polite"></p>
+        <p id="missing"></p>
+        <div id="tally"></div>
+        <div id="facts"></div>
+        <ul class="key" aria-label="Track colours">
+          <li data-kind="electron">electron</li>
+          <li data-kind="photon">photon</li>
+          <li data-kind="muon">muon</li>
+          <li data-kind="charged hadron">charged hadron</li>
+          <li data-kind="neutral hadron">neutral hadron</li>
+          <li data-kind="neutrino">neutrino</li>
+        </ul>
+        <details>
+          <summary>What is real here, and what is simplified</summary>
+          <p><b>Published numbers:</b> masses, lifetimes and decay odds come from the Particle Data Group, 2026 edition (CC BY 4.0). Every drop keeps energy, momentum and charge.</p>
+          <p><b>Simplified:</b> particles are dropped at rest, which no collider does. Time on the screen is slowed down hugely. The detector copies the rough sizes and field of CMS; tracks lose no energy in it. Jets come from a toy model, and so do the decays of D and B mesons: the number and kinds of hadrons are not a prediction.</p>
+          <p><a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <div id="ghost" hidden></div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
