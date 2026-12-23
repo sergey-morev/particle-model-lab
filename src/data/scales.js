@@ -16,8 +16,8 @@ export const SIZES = [
   ["30 km", 3e4], ["100 km", 1e5], ["1000 km", 1e6],
   ["Earth", 2 * 6378100, "pdg-astro"],
   ["Earth's orbit", 2 * AU, "pdg-astro"],
-  ["Neptune's orbit", 60 * AU, "nasa-kuiper"],
-  ["Kuiper belt", 100 * AU, "nasa-kuiper"],
+  ["Neptune's orbit", 60 * AU, "neptune-orbit"],
+  ["Kuiper belt", 100 * AU, "kuiper-edge"],
   ["Milky Way", 26.8 * KPC, "goodwin"],
   ["Andromeda", 43.2 * KPC, "goodwin"],
 ];

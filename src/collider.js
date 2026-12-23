@@ -132,7 +132,7 @@ $("neutrino").addEventListener("click", () => {
   show();
 });
 $("neutrinoBox").append(sources(["nu-cross-section", "earth-column"]));
-$("badge").append(sources(["einstein-1905", "ring-relativity", "pdg-accelerators"]));
+$("badge").append(sources(["contraction", "ring-relativity", "pdg-accelerators"]));
 $("sources").append(sources(["pdg-accelerators", "pdg-colliders", "pdg-em"]));
 themeSwitch(() => drawings.forEach((d) => d.redraw()));
 addEventListener("resize", () => drawings.forEach((d) => d.redraw()));
