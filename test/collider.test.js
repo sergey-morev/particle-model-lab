@@ -58,6 +58,7 @@ test("sizes name sources that are in the list", () => {
 });
 
 test("lengths, times and speeds are written the way people read them", () => {
+  assert.deepEqual([format.energy(0), format.length(0)], ["0 GeV", "0 m"]);
   assert.equal(format.length(12756200), "12,760 km");
   assert.equal(format.length(3.678), "3.68 m");
   assert.equal(format.length(2e-20), "2.0 × 10⁻²⁰ m");
