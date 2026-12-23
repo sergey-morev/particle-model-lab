@@ -1,8 +1,10 @@
 import { ANTIPROTONS, MUON, PAIRS, PLASMA, TOP, W_MASS, Z } from "./data/beams.js";
+import { NUCLEON } from "./data/inside.js";
 import { charged, collide, collision, detail, energies, flattened, fromSpace, makesW, muonLife, muonTurns, nearZ, perTopPair, taking, wholeCollision, zRate } from "./physics/beams.js";
 import { makeRng } from "./physics/rng.js";
 import { createBeams, createCurve, createEvent } from "./ui/beams.js";
 import * as format from "./ui/format.js";
+import { buttons, list, press } from "./ui/parts.js";
 import { sources } from "./ui/sources.js";
 import { themeSwitch } from "./ui/theme.js";
 
@@ -15,7 +17,7 @@ let share = 1;
 let event = null;
 let rare = false;
 
-const PROTON_RADIUS = 0.84075e-15; // m, PDG 2026
+const PROTON_RADIUS = NUCLEON * 1e-15; // m
 const KELVIN = 1.160451812e13; // kelvin in one GeV
 const STOPS = [["On the Z", Z.mass], ["Pairs of W", 165], ["Record", 209]];
 
@@ -101,23 +103,23 @@ function show(fresh) {
   const pair = PAIRS[id];
   const e = collision(id, share);
   if (fresh) event = collide(id, share, rng, rare);
-  for (const b of $("pairs").children) b.setAttribute("aria-pressed", String(b.textContent === pair.name));
+  press($("pairs"), (key) => key === id);
   $("energy").min = pair.least;
   $("energy").value = share;
   $("energyText").textContent = `${format.percent(share)} of the ${pair.planned ? "plan" : "record"}`;
   $("energy").setAttribute("aria-valuetext", `${$("energyText").textContent}, ${format.energy(e)}`);
   $("stops").hidden = id !== "ee";
   $("rare").hidden = id !== "ppbar";
-  [...$("rare").children].forEach((b, i) => b.setAttribute("aria-pressed", String(Boolean(i) === rare)));
+  press($("rare"), (on) => on === rare);
   const scan = SCANS[id];
   $("scan").hidden = !scan;
-  STOPS.forEach(([, at], i) => $("stops").children[i].setAttribute("aria-pressed", String(Math.abs(at - e) < 0.01)));
+  press($("stops"), (at) => Math.abs(at - e) < 0.01);
   $("nuclei").hidden = !pair.beams.some((b) => b.nucleons > 1);
   const [title, text, more] = STORY[id](e);
   $("storyTitle").textContent = title;
   $("storyText").textContent = text;
   $("storyMore").textContent = more;
-  $("numbers").replaceChildren(...rows().flatMap(([name, value]) => [Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value })]));
+  list($("numbers"), rows());
   const caption = CAPTIONS[event.kind] ?? `about ${format.number(Number(event.tracks.length.toPrecision(3)))} tracks near 90°`;
   ringView.show(pair);
   eventView.show({ ...event, caption }, fresh);
@@ -131,13 +133,6 @@ function show(fresh) {
   }
 }
 
-function buttons(box, list, onClick) {
-  $(box).replaceChildren(...list.map((name, i) => {
-    const b = Object.assign(document.createElement("button"), { type: "button", textContent: name });
-    b.addEventListener("click", () => onClick(i));
-    return b;
-  }));
-}
 function choose(next) {
   id = next;
   share = id === "ee" ? Z.mass / 209 : 1;
@@ -146,9 +141,9 @@ function choose(next) {
   $("storySources").replaceChildren(sources(PAIRS[id].refs));
   show(true);
 }
-buttons("pairs", Object.values(PAIRS).map((p) => p.name), (i) => choose(Object.keys(PAIRS)[i]));
-buttons("stops", STOPS.map(([name]) => name), (i) => { share = STOPS[i][1] / 209; show(true); });
-buttons("rare", ["Ordinary", "With a top pair"], (i) => { rare = i === 1; show(true); });
+buttons($("pairs"), Object.entries(PAIRS).map(([key, p]) => [p.name, key]), choose);
+buttons($("stops"), STOPS, (at) => { share = at / 209; show(true); });
+buttons($("rare"), [["Ordinary", false], ["With a top pair", true]], (on) => { rare = on; show(true); });
 $("energy").addEventListener("input", () => {
   share = Number($("energy").value);
   if (id === "ee" && Math.abs(share * 209 - Z.mass) < 0.25) share = Z.mass / 209;

@@ -23,13 +23,13 @@ export function parseEvents(text, mass = 0) {
   });
 }
 
-export function pairMass(a, b) {
+function pairMass(a, b) {
   const [E, x, y, z] = a.map((v, i) => v + b[i]);
   return Math.sqrt(Math.max(0, E * E - x * x - y * y - z * z));
 }
 
 // A lepton is alone if what flew close by carries less than this share of its own transverse momentum.
-export const ALONE = 0.15;
+const ALONE = 0.15;
 
 export function select(events, { charges = "any", global = false, alone = false, pt = 0 } = {}) {
   return events.filter((e) => {

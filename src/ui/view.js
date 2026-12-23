@@ -1,5 +1,6 @@
 import { species } from "../data/species.js";
 import { LAYERS, stopFor, trace } from "../physics/tracks.js";
+import { colour, prepare, still } from "./canvas.js";
 
 const NAMES = ["bg", "text", "muted", "accent", "electron", "photon", "muon", "charged-hadron", "neutral-hadron", "neutrino"];
 const RINGS = ["accent", "electron", "charged-hadron", "muon"];
@@ -7,8 +8,7 @@ const FLIGHT = 1300; // ms for the products to cross the picture
 
 // The colours of the current theme, from styles.css.
 function readColours() {
-  const style = getComputedStyle(document.documentElement);
-  return Object.fromEntries(NAMES.map((name) => [name.replace("-", " "), style.getPropertyValue(`--${name}`).trim()]));
+  return Object.fromEntries(NAMES.map((name) => [name.replace("-", " "), colour(name)]));
 }
 
 // Half of the picture, in metres. Slow products curl up near the centre, so the muon needs a close look.
@@ -22,29 +22,17 @@ export function freeHeight(taken, x, y, middle) {
 }
 
 export function createView(canvas) {
-  const ctx = canvas.getContext("2d");
   let colours = readColours();
   let scene = null;
   let showInvisible = true;
   let frame = 0;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-
-  function size() {
-    const box = canvas.getBoundingClientRect();
-    const ratio = Math.min(devicePixelRatio || 1, 3);
-    canvas.width = Math.round(box.width * ratio);
-    canvas.height = Math.round(box.height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    return { w: box.width, h: box.height };
-  }
 
   function draw(now) {
-    const { w, h } = size();
+    const { ctx, w, h } = prepare(canvas);
     const reach = scene?.reach ?? 7.8;
     const k = Math.min(w, h) / 2 / reach;
     const X = (x) => w / 2 + x * k;
     const Y = (y) => h / 2 - y * k;
-    ctx.clearRect(0, 0, w, h);
 
     LAYERS.forEach((layer, i) => {
       const ring = colours[RINGS[i].replace("-", " ")];
@@ -67,10 +55,10 @@ export function createView(canvas) {
         ctx.fillText(layer.name, X(0), Y(top) + 3);
       }
     });
-    scaleBar(h, k, reach);
+    scaleBar(ctx, h, k, reach);
     if (!scene) return;
 
-    const age = still.matches ? Infinity : now - scene.born;
+    const age = still() ? Infinity : now - scene.born;
     const flying = age - scene.wait;
     if (flying < 0 && scene.wait > 0) {
       const pulse = 7 + 2 * Math.sin(now / 90);
@@ -106,12 +94,12 @@ export function createView(canvas) {
       }
       labels.push(t);
     }
-    if (scene.tracks.length <= 9) nameTracks(labels, X, Y, w, h);
-    if (scene.missing > 1e-3 && front >= scene.longest) missing(X, Y, k, reach);
+    if (scene.tracks.length <= 9) nameTracks(ctx, labels, X, Y, w, h);
+    if (scene.missing > 1e-3 && front >= scene.longest) missing(ctx, X, Y, k, reach);
     if (front < scene.longest) frame = requestAnimationFrame(draw);
   }
 
-  function nameTracks(list, X, Y, w, h) {
+  function nameTracks(ctx, list, X, Y, w, h) {
     ctx.font = "600 13px system-ui, sans-serif";
     ctx.textAlign = "center";
     const taken = [];
@@ -129,7 +117,7 @@ export function createView(canvas) {
     }
   }
 
-  function missing(X, Y, k, reach) {
+  function missing(ctx, X, Y, k, reach) {
     const length = reach * 0.42;
     const [x, y] = [Math.cos(scene.missingAt) * length, Math.sin(scene.missingAt) * length];
     const [a, b] = [X(x), Y(y)];
@@ -147,7 +135,7 @@ export function createView(canvas) {
     ctx.fill();
   }
 
-  function scaleBar(h, k, reach) {
+  function scaleBar(ctx, h, k, reach) {
     const metres = reach < 0.5 ? 0.05 : reach < 5 ? 0.5 : 2;
     ctx.fillStyle = ctx.strokeStyle = colours.muted;
     ctx.lineWidth = 1;

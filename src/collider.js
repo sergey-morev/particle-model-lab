@@ -3,6 +3,7 @@ import { beta, fastest, fieldNeeded, gamma, holds, lag, lossShare, move, seen } 
 import { LOWEST, earthChance } from "./physics/neutrino.js";
 import { createLimits, createRing, createShrink } from "./ui/collider.js";
 import * as format from "./ui/format.js";
+import { buttons, list, press } from "./ui/parts.js";
 import { sources } from "./ui/sources.js";
 import { themeSwitch } from "./ui/theme.js";
 
@@ -76,11 +77,9 @@ function show() {
   $("sizeText").textContent = `${format.length(ring.size)}${what && !/\d/.test(what) ? `, ${what}` : ""}`;
   $("fieldText").textContent = `${ring.field.toFixed(ring.field < 1 ? 2 : 1)} T`;
   for (const id of ["speed", "mass", "size", "field"]) $(id).setAttribute("aria-valuetext", $(`${id}Text`).textContent);
-  for (const [box, value] of [["masses", who], ["sizes", what]]) for (const b of $(box).children) b.setAttribute("aria-pressed", String(b.textContent === value));
-  for (const b of $("machines").children) {
-    const { ring: real } = MACHINES.find((m) => m.name === b.textContent);
-    b.setAttribute("aria-pressed", String(Object.keys(real).every((k) => same(real[k], ring[k]))));
-  }
+  press($("masses"), (mass) => same(mass, ring.mass));
+  press($("sizes"), (size) => same(size, ring.size));
+  press($("machines"), (real) => Object.keys(real).every((k) => same(real[k], ring[k])));
   $("linked").setAttribute("aria-pressed", String(linked));
   $("linked").textContent = linked ? "Linked" : "Not linked";
   $("linkedNote").textContent = linked
@@ -91,7 +90,7 @@ function show() {
   if (neutrino) $("neutrinoNote").textContent = neutrinoStory();
   const text = verdict();
   $("verdict").textContent = text;
-  $("numbers").replaceChildren(...rows().flatMap(([name, value]) => [Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value })]));
+  list($("numbers"), rows());
 
   const view = seen(ring);
   const place = what && !/\d/.test(what) ? `as wide as ${NAMES[what] ?? what}` : "";
@@ -108,16 +107,9 @@ function show() {
   });
 }
 
-function buttons(box, list, onClick) {
-  $(box).replaceChildren(...list.map((name, i) => {
-    const b = Object.assign(document.createElement("button"), { type: "button", textContent: name });
-    b.addEventListener("click", () => onClick(i));
-    return b;
-  }));
-}
-buttons("machines", MACHINES.map((m) => m.name), (i) => { ring = { ...MACHINES[i].ring }; show(); });
-buttons("masses", MASSES.map(([name]) => name), (i) => change({ mass: MASSES[i][1] }));
-buttons("sizes", SIZES.map(([name]) => name), (i) => change({ size: SIZES[i][1] }));
+buttons($("machines"), MACHINES.map((m) => [m.name, m.ring]), (real) => { ring = { ...real }; show(); });
+buttons($("masses"), MASSES, (mass) => change({ mass }));
+buttons($("sizes"), SIZES, (size) => change({ size }));
 for (const [id, { key, read, write }] of Object.entries(SLIDERS)) {
   [$(id).min, $(id).max] = LIMITS[key].map(write);
   $(id).addEventListener("input", () => change({ [key]: Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], read($(id).value))) }));

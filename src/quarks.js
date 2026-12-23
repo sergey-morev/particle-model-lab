@@ -4,6 +4,7 @@ import { PROTON } from "./data/scales.js";
 import { QUARKS, REST, TONNES, cloudRadius, electron, holds, nucleus, outcomes, reach, snap, stored } from "./physics/inside.js";
 import { makeRng } from "./physics/rng.js";
 import * as format from "./ui/format.js";
+import { buttons, list, press } from "./ui/parts.js";
 import { sources } from "./ui/sources.js";
 import { themeSwitch } from "./ui/theme.js";
 import { createZoom } from "./ui/zoom.js";
@@ -133,18 +134,16 @@ function zoomed() {
   $("across").textContent = `${format.length(2 * half)} from top to bottom`;
   $("zoom").setAttribute("aria-valuetext", $("across").textContent);
   const now = { atom: "Atom", nucleus: "Nucleus", nucleon: "Nucleon", quarks: "Quarks", pulling: "Quarks", broken: "Quarks" }[stage()];
-  for (const b of $("stages").children) b.setAttribute("aria-pressed", String(b.dataset.stage === now));
+  press($("stages"), (name) => name === now);
   guide();
 }
 
 function show() {
   draw();
-  for (const b of $("atoms").children) b.setAttribute("aria-pressed", String(b.textContent === atom));
-  for (const b of $("nucleons").children) {
-    b.setAttribute("aria-pressed", String(b.dataset.kind === nucleon));
-    b.disabled = b.dataset.kind === "n" && atom === "hydrogen";
-  }
-  for (const b of $("flavours").children) b.setAttribute("aria-pressed", String(b.dataset.quark === pulled));
+  press($("atoms"), (name) => name === atom);
+  press($("nucleons"), (kind) => kind === nucleon);
+  $("nucleons").children[1].disabled = atom === "hydrogen"; // it has no neutron
+  press($("flavours"), (quark) => quark === pulled);
   $("stages").children[2].textContent = NAMES[nucleon][0].toUpperCase() + NAMES[nucleon].slice(1);
   $("pull").value = distance;
   $("pull").disabled = Boolean(broken);
@@ -159,38 +158,30 @@ function show() {
     ["The string", broken ? "broke" : "holds"],
   ];
   if (broken) rows.push(["Born", `${broken.baryon} + ${broken.meson}`], ["Went into new mass", format.energy(broken.cost)], ["Went into motion", format.energy(energy - broken.cost)]);
-  $("numbers").replaceChildren(...rows.flatMap(([name, value]) => [Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value })]));
+  list($("numbers"), rows);
   zoomed();
 }
 
-function buttons(box, list, onClick) {
-  $(box).append(...list.map(([name, data]) => {
-    const b = Object.assign(document.createElement("button"), { type: "button", textContent: name });
-    Object.assign(b.dataset, data);
-    b.addEventListener("click", () => onClick(name, data));
-    return b;
-  }));
-}
-buttons("atoms", Object.keys(ATOMS).map((name) => [name, {}]), (name) => {
+buttons($("atoms"), Object.keys(ATOMS).map((name) => [name, name]), (name) => {
   again();
   atom = name;
   build();
   show();
   view.zoomTo(STAGES.Atom(), 900);
 });
-buttons("stages", Object.keys(STAGES).map((name) => [name, { stage: name }]), (name) => {
+buttons($("stages"), Object.keys(STAGES).map((name) => [name, name]), (name) => {
   again();
   show();
   view.zoomTo(STAGES[name](), 1600);
 });
-buttons("nucleons", [["proton", { kind: "p" }], ["neutron", { kind: "n" }]], (_, { kind }) => {
+buttons($("nucleons"), Object.entries(NAMES).map(([kind, name]) => [name, kind]), (kind) => {
   again();
   nucleon = kind;
   build();
   show();
   if (half < 3 * FM) view.zoomTo(STAGES.Quarks(), 400);
 });
-buttons("flavours", [["up", { quark: "u" }], ["down", { quark: "d" }]], (_, { quark }) => {
+buttons($("flavours"), Object.entries(QUARK).map(([quark, name]) => [name, quark]), (quark) => {
   again();
   pulled = quark;
   show();

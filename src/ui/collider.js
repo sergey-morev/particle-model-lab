@@ -1,25 +1,7 @@
 // The three drawings of the collider level: the ring, the shrunken world, and what a ring can give.
+import { colour, prepare, say, still } from "./canvas.js";
 import * as format from "./format.js";
 
-const still = matchMedia("(prefers-reduced-motion: reduce)");
-const colour = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
-
-function prepare(canvas) {
-  const { clientWidth: w, clientHeight: h } = canvas;
-  const ratio = Math.min(devicePixelRatio || 1, 3);
-  const [width, height] = [Math.round(w * ratio), Math.round(h * ratio)];
-  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  ctx.textAlign = "center";
-  return { ctx, w, h };
-}
-const say = (ctx, text, x, y, name = "text", font = "12px") => {
-  ctx.fillStyle = colour(name);
-  ctx.font = `${font} system-ui, sans-serif`;
-  ctx.fillText(text, x, y);
-};
 
 // The ring from above. `fails` says why the particle does not stay: null, "magnets" or "radiation".
 // `neutrino`: null, or how many times faster than the particle a neutrino leaves the top of the ring.
@@ -52,7 +34,7 @@ export function createRing(canvas) {
       return [x + radius * Math.sin(s), y - radius * Math.cos(s)];
     };
     const end = now.fails === "magnets" ? 4 : now.fails ? 14 : Infinity;
-    const s = still.matches ? Math.min(end, 5) : now.fails ? ((t / 700) % (end + 1.5)) : t / 700;
+    const s = still() ? Math.min(end, 5) : now.fails ? ((t / 700) % (end + 1.5)) : t / 700;
     const head = Math.min(s, end);
     ctx.lineWidth = 3;
     ctx.strokeStyle = colour(now.fails ? "force" : "accent");
@@ -64,7 +46,7 @@ export function createRing(canvas) {
     ctx.arc(...at(head), 5, 0, 7);
     ctx.fill();
     if (now.neutrino) {
-      const gone = still.matches ? w : r * (now.fails ? s : s % (2 * Math.PI)) * now.neutrino;
+      const gone = still() ? w : r * (now.fails ? s : s % (2 * Math.PI)) * now.neutrino;
       ctx.strokeStyle = ctx.fillStyle = colour("text");
       ctx.lineWidth = 1.5;
       ctx.setLineDash([3, 4]);
@@ -82,7 +64,7 @@ export function createRing(canvas) {
     }
     say(ctx, format.length(now.size), x, y + 1, "text", "600 15px");
     say(ctx, (r > 90 && now.name) || "across", x, y + 18, "muted");
-    if (!still.matches) frame = requestAnimationFrame(draw);
+    if (!still()) frame = requestAnimationFrame(draw);
   }
   const redraw = () => {
     cancelAnimationFrame(frame);

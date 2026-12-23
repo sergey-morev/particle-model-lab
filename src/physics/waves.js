@@ -1,9 +1,11 @@
 // Pictures of probability that can be computed: atoms, heavy quark pairs, neutrino flavours, light through two slits.
+import { PDG } from "../data/pdg.js";
+
 export const ALPHA = 0.0072973525643; // fine-structure constant, PDG 2026 table of constants
 const HBARC = 0.1973269804; // GeV fm
 
 // Bohr radius in picometres for a particle of this mass (GeV) around a proton: hbar c / (alpha * reduced mass).
-export const bohrRadius = (mass, proton = 0.93827208943) => (HBARC / (ALPHA * ((mass * proton) / (mass + proton)))) / 1000;
+export const bohrRadius = (mass, proton = PDG.particles.p.mass.value) => (HBARC / (ALPHA * ((mass * proton) / (mass + proton)))) / 1000;
 
 // |psi|^2 of hydrogen with m = 0, in units of the Bohr radius, at distance r and polar angle with cosine c.
 export const HYDROGEN = {

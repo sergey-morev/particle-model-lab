@@ -71,7 +71,7 @@ Every picture is drawn by this code from data or a formula; figures are never co
 
 ## Code
 
-No dependencies and no build step. `src/physics` and `src/data` never touch the page, so `node --test` runs them. `src/ui` draws. `src/data/pdg.js` and `src/data/w.js` are generated.
+No dependencies and no build step. `src/physics` and `src/data` never touch the page, so `node --test` runs them. `src/ui` draws; `canvas.js` and `parts.js` there hold what every drawing and every page shares. `src/data/pdg.js` and `src/data/w.js` are generated.
 
 Each level is a page of its own with one file in `src` (`peak.html` and `src/peak.js`). Levels never import each other; what two of them need goes to `src/ui`, `src/physics` or `src/data`. A test checks these rules. `tools/check_pages.js` finds the pages by itself, opens each on a desktop and a phone screen, presses every button and moves every slider. It runs on every pull request and is the only check that needs a package. It does not judge how a page looks. A new level is a new page, a new file, its physics with tests, its sources, and one line in the menus.
 
