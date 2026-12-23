@@ -1,6 +1,6 @@
 # Project brief
 
-Status: two levels built, the second with the J/ψ and the Z. Started from an ideas note of 23 Dec 2026.
+Status: three levels built: dropping particles, finding a peak (J/ψ and Z), building a collider. Started from an ideas note of 23 Dec 2026.
 
 **Goal.** An interactive particle-physics sandbox on open data from accelerator experiments (CERN, Fermilab, KEK and others). A first-year student opens it and says "so that's how it works"; a PhD student finds a level that is hard. Every level names its paper and its dataset.
 
@@ -9,6 +9,7 @@ Status: two levels built, the second with the J/ψ and the Z. Started from an id
 | Level | What the student does | Data |
 | --- | --- | --- |
 | Year 1 | Drops a particle from the Standard Model table and watches it live, decay and leave tracks. Each of the 17 has a picture. Built | PDG 2026 |
+| Year 1 | Builds a collider: speed, mass, ring and magnets on sliders, linked by physics or free; sees lengths shrink. Built | Real rings from PDG 2026 |
 | Year 1 | Cloud chamber: reads charge and momentum off a curved track | to choose |
 | Year 1–2 | Second floor: builds mesons and baryons from quarks | PDG 2026 |
 | Year 2–3 | Finds the J/ψ as a peak in real events: cleans them, measures the mass, names the particle. Built | CMS open data, record 301, CC0 |
@@ -36,6 +37,7 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 - The CMS file marks each pair GG or GT. We take GT to mean that the first muon is the global one; the momenta agree with that, the record does not say it.
 - Z: the peak is wide, so the answer depends on the window (about 0.2 GeV per 1 GeV of shift, against 0.03 GeV from counting). That change is added to the uncertainty. No curve is fitted. The line drawn after naming the Z is a plain Breit–Wigner of PDG width at the reader's own mass, without detector blur.
 - Z: we take `iso` in record 545 to be in GeV, like the electron columns; the record gives no unit.
+- Collider: lengths shrink by γ along the motion only, so for the ring it is the way around, not the diameter. The diameter shrinks for a straight flight through. Linked sliders keep the particle on the ring: it goes as fast as magnets and radiation allow. A loss of 4% per turn is where we say a ring fails; LEP lost about 3%. Rings larger than the Earth are thought experiments.
 - The detector has the rough sizes and field of CMS. No energy loss, no endcaps.
 
 ## Pictures of particles
@@ -63,7 +65,9 @@ Every picture is drawn by this code from data or a formula; figures are never co
 
 ## Code
 
-No dependencies and no build step. `src/physics` and `src/data` never touch the page, so `node --test` runs them. `src/ui` draws. `src/data/pdg.js` is generated.
+No dependencies and no build step. `src/physics` and `src/data` never touch the page, so `node --test` runs them. `src/ui` draws. `src/data/pdg.js` and `src/data/w.js` are generated.
+
+Each level is a page of its own with one file in `src` (`peak.html` and `src/peak.js`). Levels never import each other; what two of them need goes to `src/ui`, `src/physics` or `src/data`. A test checks these rules. A new level is a new page, a new file, its physics with tests, its sources, and one line in the menus.
 
 ## Decided (23 Dec 2026)
 

@@ -42,7 +42,7 @@ test("no figure is copied from a paper", () => {
 
 test("every outside link on the pages is in the list, and every explanation carries a link", () => {
   const links = new Set([...known.values()].filter((r) => r.status === "in use").map((r) => r.link));
-  for (const page of ["index.html", "peak.html"]) {
+  for (const page of ["index.html", "peak.html", "collider.html"]) {
     const html = readFileSync(new URL(`../${page}`, import.meta.url), "utf8");
     for (const [, link] of html.matchAll(/href="(https:[^"]+)"/g)) assert.ok(links.has(link), `${page}: ${link}`);
     for (const [, body] of html.matchAll(/<details[^>]*>([\s\S]*?)<\/details>/g)) assert.ok(body.includes("<a href="), page);
