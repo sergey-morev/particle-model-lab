@@ -36,8 +36,12 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 
 No dependencies and no build step. `src/physics` and `src/data` never touch the page, so `node --test` runs them. `src/ui` draws. `src/data/pdg.js` is generated.
 
-## Open questions for Sergey
+## Decided (23 Dec 2026, passed on by Dusya)
 
-- Higgs level: the small ready-made CMS file (record 5200) is four leptons, not the two photons of the ideas doc. Take it, or look for a two-photon set?
-- GitHub Pages: the repository is private; publishing needs a decision.
+- GitHub Pages is switched on when the repository is made public, not before.
+- The Higgs level uses the four-lepton events of CMS record 5200, not two photons.
+- The page is light by default, with a dark switch.
+
+## Open question for Sergey
+
 - Is quantum mechanics proper (wavefunctions) in scope later?
