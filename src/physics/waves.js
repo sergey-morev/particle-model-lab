@@ -112,3 +112,22 @@ export function sampler(density, size, rng, cells = 180) {
     return [((low % cells) + rng()) * step - size, (Math.floor(low / cells) + rng()) * step - size];
   };
 }
+
+// Quarks and gluons in the proton at Q^2 = 1.9 GeV^2: HERAPDF2.0 at NNLO, eq. 27-31 and table 6 of the paper.
+// Each entry is x times the number of such partons per unit of x.
+const form = (x, a, b, c, d = 0, e = 0) => a * x ** b * (1 - x) ** c * (1 + d * x + e * x * x);
+const STRANGE = 0.4; // share of strange quarks in the down-type sea
+export function proton(x) {
+  const [upSea, downSea] = [form(x, 0.161, -0.127, 7.09, 1.58), form(x, 0.269, -0.127, 9.58)];
+  const [upValence, downValence] = [form(x, 5.55, 0.811, 4.82, 0, 9.92), form(x, 6.29, 1.03, 4.85)];
+  const [ubar, dbar, s] = [upSea, (1 - STRANGE) * downSea, STRANGE * downSea];
+  return { u: upValence + ubar, d: downValence + dbar, s, g: form(x, 2.27, -0.062, 5.56) - form(x, 0.167, -0.383, 25), "ū": ubar, "d̄": dbar, "s̄": s };
+}
+
+// How often an electron and a positron with total energy E (GeV) make a pair of leptons of this mass, in nanobarn.
+// PDG 2026, eq. 51.2 summed over all directions: lowest order, without the pull between the two leptons.
+export function pairRate(E, mass) {
+  if (E <= 2 * mass) return 0;
+  const beta = Math.sqrt(1 - (2 * mass / E) ** 2);
+  return (86.8 / E ** 2) * ((beta * (3 - beta ** 2)) / 2);
+}

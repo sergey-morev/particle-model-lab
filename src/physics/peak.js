@@ -88,3 +88,10 @@ export function naturalShape({ signal, background, mass }, [a, b], gamma) {
   const floor = Math.max(0, background - total * tails) / width;
   return (m) => floor + (total * gamma) / (2 * Math.PI) / ((m - mass) ** 2 + gamma ** 2 / 4);
 }
+
+// Masses of the four-lepton events in one CSV of CERN Open Data record 5200, as CMS wrote them (column M).
+export function fourLeptonMasses(text) {
+  const [head, ...lines] = text.trim().split(/\r?\n/).map((line) => line.split(","));
+  const column = head.indexOf("M");
+  return lines.map((cells) => Number(cells[column]));
+}

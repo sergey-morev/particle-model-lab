@@ -78,10 +78,9 @@ td:not(:first-child), th:not(:first-child) { text-align: right; white-space: now
 }
 .visual { margin: 12px 0; padding: 10px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; }
 .visual p { margin: 6px 0 0; }
-.visual .badge { margin: 0 0 6px; font-weight: 600; }
+.visual .badge { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0 0 6px; }
+.visual .badge p { margin: 0; }
 .picture { position: relative; height: 260px; }
-.picture.shows-figure { height: auto; }
-.picture img { display: block; width: 100%; height: auto; background: #fff; }
 .picture.shows-peak canvas { touch-action: pan-y; }
 .tip, #tip { position: absolute; top: 4px; right: 12px; padding: 3px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; font-size: 12px; pointer-events: none; }
 .note, .sources { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }

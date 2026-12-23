@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PDG } from "../src/data/pdg.js";
 import { makeRng } from "../src/physics/rng.js";
-import { HYDROGEN, SLITS, bohrRadius, flavours, quarkonium, sampler, slits } from "../src/physics/waves.js";
+import { HYDROGEN, SLITS, bohrRadius, flavours, pairRate, proton, quarkonium, sampler, slits } from "../src/physics/waves.js";
 
 const close = (a, b, share, what) => assert.ok(Math.abs(a / b - 1) < share, `${what}: ${a}, expected ${b}`);
 
@@ -56,4 +56,28 @@ test("dots land where the density says", () => {
     if (x > 0) right++;
   }
   assert.ok(Math.abs(right / 20000 - 0.75) < 0.015, String(right));
+});
+
+test("the proton holds two up quarks and one down quark, and its parts carry all its momentum", () => {
+  const sums = { up: 0, down: 0, momentum: 0 };
+  const steps = 40000;
+  for (let i = 0; i < steps; i++) {
+    const from = Math.log(1e-9);
+    const x = Math.exp(from - ((i + 0.5) / steps) * from);
+    const p = proton(x);
+    const dx = (-from / steps) * x;
+    sums.up += ((p.u - p["ū"]) / x) * dx;
+    sums.down += ((p.d - p["d̄"]) / x) * dx;
+    sums.momentum += (p.u + p.d + p.s + p.g + p["ū"] + p["d̄"] + p["s̄"]) * dx;
+  }
+  close(sums.up, 2, 0.01, "up quarks");
+  close(sums.down, 1, 0.01, "down quarks");
+  close(sums.momentum, 1, 0.01, "momentum");
+});
+
+test("tau pairs start at twice the tau mass and approach the simple high-energy rate", () => {
+  const mass = PDG.particles.tau.mass.value;
+  assert.equal(pairRate(2 * mass, mass), 0);
+  assert.ok(pairRate(2 * mass + 0.05, mass) > 1);
+  close(pairRate(200, mass), 86.8 / 200 ** 2, 1e-4, "far above");
 });

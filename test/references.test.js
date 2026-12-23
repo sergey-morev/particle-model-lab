@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { PDG } from "../src/data/pdg.js";
 import { parseReferences } from "../src/data/references.js";
@@ -23,7 +23,7 @@ test("every reference has all its fields, one link and one id", () => {
   assert.ok(text.includes(PDG.citation), "the PDG citation matches the data file");
 });
 
-test("every tile and every picture names its sources, and plots from papers may be reused", () => {
+test("every tile and every picture names its sources", () => {
   for (const tile of TILES) {
     const visual = VISUALS[tile.id];
     assert.ok(visual?.badge && visual.text, tile.title);
@@ -31,10 +31,13 @@ test("every tile and every picture names its sources, and plots from papers may 
       assert.ok(refs.length, tile.title);
       for (const id of refs) assert.equal(known.get(id)?.status, "in use", `${tile.title}: ${id}`);
     }
-    if (visual.kind !== "figure") continue;
-    assert.equal(known.get(visual.refs[0]).licence, "CC BY 4.0", tile.title);
-    assert.ok(existsSync(new URL(`../data/figures/${visual.file}`, import.meta.url)), visual.file);
   }
+});
+
+test("no figure is copied from a paper", () => {
+  const root = new URL("../", import.meta.url);
+  const pictures = ["", "data/", "src/", "docs/"].flatMap((dir) => readdirSync(new URL(dir, root), { recursive: dir !== "" })).filter((name) => /\.(png|jpe?g|gif|svg|webp|pdf)$/i.test(name));
+  assert.deepEqual(pictures, []);
 });
 
 test("every outside link on the pages is in the list, and every explanation carries a link", () => {

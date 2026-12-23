@@ -48,11 +48,14 @@ A cloud of probability is drawn only where one can be computed. A free particle 
 | γ | Two slits, photon by photon | Calculation |
 | ν | Chance to be caught as each flavour, in vacuum | Calculation |
 | c, b | The quark around its own antiquark, Cornell potential, no spin | Calculation from a model |
-| u, d, s, g | Densities in the proton, MSHT 2020 | Plot from a paper |
-| t, W, H, τ | How experiments see them: CMS and Belle II | Plot from a paper |
-| Z | Mass of 10,000 muon pairs, CMS | Real data |
+| u, d, s, g | Densities in the proton, HERAPDF2.0 formula at Q² = 1.9 GeV² | Calculation from a model |
+| t | Chance to be still there, against the time hadrons need to form | Calculation |
+| τ | Rate of τ pairs near threshold, lowest order | Calculation |
+| W | Transverse mass of a muon and the missing momentum, CMS record 545 | Real data |
+| H | Four-lepton mass, CMS record 5200 | Real data |
+| Z | Mass of 10,000 muon pairs, CMS record 545 | Real data |
 
-Only plots under CC BY 4.0 are copied. The neutrino numbers come from one global fit with normal mass ordering (PDG table 14.7).
+Every picture is drawn by this code from data or a formula; figures are never copied from papers. The label and the sources sit on the picture. The neutrino numbers come from one global fit with normal mass ordering (PDG table 14.7).
 
 ## References
 
