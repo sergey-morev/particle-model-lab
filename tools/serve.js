@@ -1,4 +1,4 @@
-// Local preview: node tools/serve.js, then open http://127.0.0.1:4173/
+// Local preview: run it and open the address it prints. It answers only to this computer.
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
