@@ -22,6 +22,7 @@ const say = (ctx, text, x, y, name = "text", font = "12px") => {
 };
 
 // The ring from above. `fails` says why the particle does not stay: null, "magnets" or "radiation".
+// `neutrino`: null, or how many times faster than the particle a neutrino leaves the top of the ring.
 export function createRing(canvas) {
   let now = null;
   let frame = 0;
@@ -62,6 +63,23 @@ export function createRing(canvas) {
     ctx.beginPath();
     ctx.arc(...at(head), 5, 0, 7);
     ctx.fill();
+    if (now.neutrino) {
+      const gone = still.matches ? w : r * (now.fails ? s : s % (2 * Math.PI)) * now.neutrino;
+      ctx.strokeStyle = ctx.fillStyle = colour("text");
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(Math.min(w, x + gone), y - r);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(x + gone, y - r, 4, 0, 7);
+      ctx.fill();
+      ctx.textAlign = "right";
+      say(ctx, "neutrino", w - 6, y - r - 9);
+      ctx.textAlign = "center";
+    }
     say(ctx, format.length(now.size), x, y + 1, "text", "600 15px");
     say(ctx, (r > 90 && now.name) || "across", x, y + 18, "muted");
     if (!still.matches) frame = requestAnimationFrame(draw);

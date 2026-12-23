@@ -32,6 +32,8 @@
         <div class="states" id="machines" role="group" aria-label="Start from a real ring"></div>
         <div class="buttons" style="margin-top: 12px"><button type="button" id="linked" aria-pressed="true">Linked</button></div>
         <p class="note" id="linkedNote"></p>
+        <div class="buttons"><button type="button" id="neutrino">Send a neutrino too</button></div>
+        <div id="neutrinoBox" hidden><p class="note" id="neutrinoNote"></p></div>
         <label for="speed">Speed <output id="speedText"></output></label>
         <input type="range" id="speed" step="0.01">
         <label for="mass">Mass of the particle <output id="massText"></output></label>
@@ -65,6 +67,13 @@
           <summary>How we know</summary>
           <p>In a ring at CERN, <a href="https://doi.org/10.1038/268301a0">muons with γ = 29.3 lived about 29 times longer</a> than muons at rest. Seen by the muon its life is normal, and the way is 29 times shorter. Both views give the same number of turns. Take the muon and look.</p>
           <p>Fast nuclei meet as <a href="https://arxiv.org/abs/1802.04801">flat discs, thinner by γ</a>. That is the picture used to describe collisions of lead at the LHC.</p>
+        </details>
+        <details>
+          <summary>Where the neutrino goes</summary>
+          <p>Magnets turn only what has a charge. A neutrino has none, so no ring can hold it or speed it up. That it starts with the energy of your particle is our choice.</p>
+          <p>Real ones fly out of the LHC like this. They come from particles made in the collisions. In 2023 the FASER experiment, 480 m straight ahead of a collision point, <a href="https://arxiv.org/abs/2303.14185">reported 153 of them</a>, the first ever seen directly at a collider.</p>
+          <p>Neutrinos of low energy cross the Earth almost untouched, but <a href="https://arxiv.org/abs/1106.3723">the chance to hit something grows with energy</a>. At about 40 TeV the Earth is <a href="https://arxiv.org/abs/1711.08119">one absorption length thick</a>: about two in three hit something. IceCube has measured this with neutrinos that came through the Earth.</p>
+          <p>We use the predicted chance per nucleon and <a href="https://arxiv.org/abs/hep-ph/9512364">the amount of matter on a line through the centre</a>. Hits that only slow the neutrino down count too. Antineutrinos are caught less often at these energies.</p>
         </details>
         <details>
           <summary>Formulas and limits</summary>
