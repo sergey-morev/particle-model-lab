@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Read a track · Particle Model Lab</title>
+    <meta name="description" content="Read a track in a cloud chamber: which way the particle flew, its charge, its momentum, and what it was.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <nav>
+        <a href="./">Drop a particle</a>
+        <a href="peak.html">Find the peak</a>
+        <a href="higgs.html">Find the Higgs</a>
+        <a href="collider.html">Build a collider</a>
+        <a href="quarks.html">Pull a quark</a>
+        <a href="beams.html">Smash particles</a>
+        <a href="chamber.html" aria-current="page">Read a track</a>
+      </nav>
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </header>
+    <main class="collider chamber">
+      <section class="pictures" aria-label="The cloud chamber">
+        <div class="badge" id="badge"><b>Calculation, not a photograph</b></div>
+        <canvas id="chamber" role="img"></canvas>
+        <h3 id="storyTitle" aria-live="polite"></h3>
+      </section>
+      <section class="sliders">
+        <h2>Read a track</h2>
+        <p>A charged particle crossed this chamber and left a line of drops. A lead plate stands in the middle. Find out what it was.</p>
+        <h3>1. Which way did it fly?</h3>
+        <p class="note">Lead takes energy away, and with less energy a particle bends more.</p>
+        <div class="states" id="ways" role="group" aria-label="Direction of flight"></div>
+        <h3>2. How much does it bend?</h3>
+        <div class="states" id="halves" role="group" aria-label="Half of the track"></div>
+        <label for="bend">Red circle <output id="bendText"></output></label>
+        <input type="range" id="bend" min="0" max="1" step="0.002" value="0.5">
+        <h3>3. What was it?</h3>
+        <div class="states" id="names" role="group" aria-label="Kind of particle"></div>
+        <label for="field">Magnet <output id="fieldText"></output></label>
+        <input type="range" id="field">
+        <div class="buttons" style="margin-top: 12px"><button type="button" id="fresh">New track</button></div>
+        <p class="note" id="score"></p>
+      </section>
+      <section class="story" aria-live="polite">
+        <p id="storyText"></p>
+        <p class="note" id="storyMore"></p>
+      </section>
+      <section class="numbers" aria-label="Your measurement">
+        <h3>Your measurement</h3>
+        <dl id="numbers"></dl>
+      </section>
+      <section class="limits">
+        <h3>Drops against momentum</h3>
+        <canvas id="map" role="img" aria-label="Density of drops against momentum, one curve each for electrons, muons and protons. At the same momentum the heavier particle is slower and leaves more drops."></canvas>
+        <p class="note">At the same momentum a heavier particle is slower and leaves more drops. So bend and drops together tell the mass. Your red points appear when you fit the circle.</p>
+        <div id="mapSources"></div>
+      </section>
+      <section class="words">
+        <details>
+          <summary>How a cloud chamber works</summary>
+          <p>The gas is full of vapour that is ready to turn into drops. A charged particle knocks electrons out of atoms on its way, and <a href="https://arxiv.org/abs/1202.2423">drops form along its track</a>. A slow, heavily ionizing particle leaves a thick track, a fast one a thin track.</p>
+          <p>In a magnetic field the track is a circle: <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-particle-detectors-accel.pdf">p = 0.3 B R</a>, with p in GeV, B in tesla and R in metres.</p>
+          <p>The positron was found this way. <a href="https://doi.org/10.1103/PhysRev.43.491">Carl Anderson</a> photographed cosmic rays in 1932. <a href="https://arxiv.org/abs/1301.4902">Fifteen tracks</a> were known as positrons by their energy loss, their ionization and their bend. One of them crossed a lead plate of 6 mm, as here. The tracks here are made by this page, they are not his.</p>
+        </details>
+        <details>
+          <summary>What is computed</summary>
+          <p>Drops follow the energy that goes into knocking out electrons, <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-passage-particles-matter.pdf">the Bethe formula</a> for <a href="https://pdg.lbl.gov/2026/AtomicNuclearProperties/MUE/muE_air_dry_1_atm.txt">air</a>. We count only hits below 0.05 MeV, as in the PDG tables: harder ones throw out an electron with a track of its own. Drops fall at random, so counting them has an error.</p>
+          <p>In <a href="https://pdg.lbl.gov/2026/AtomicNuclearProperties/MUE/muE_lead_Pb.txt">the lead</a> every particle loses energy by the same formula and is pushed a little to the side. Electrons and positrons also throw out photons, one by one and at random. On average they come out with less than a third of it, but no two do the same. Many do not come out at all; those we show keep about half.</p>
+        </details>
+        <details>
+          <summary>What is simplified</summary>
+          <p>The chamber is <span id="size"></span> wide and its tracks lie flat in the picture. Size, field, momenta and the five kinds in equal shares are our choice; cosmic rays bring other shares. We show only particles that come out of the lead with a readable track.</p>
+          <p>The number of drops for a fast particle is our choice too: 9 per cm, so that single drops can be seen. The ratio between particles is computed.</p>
+          <p>Left out: collisions with nuclei in the lead, the photons and the electrons they make, muons that decay on the way, and small pushes in the gas. For electrons we use <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-passage-particles-matter.pdf">the formula for heavy particles</a>; the true one differs by a few percent. The formula for photons is made for higher energies.</p>
+          <p><a href="https://pdg.lbl.gov/2026/">Pions</a> are not in the game: they are only a third heavier than muons, and this chamber can hardly tell them apart.</p>
+          <p><a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="src/chamber.js"></script>
+  </body>
+</html>
