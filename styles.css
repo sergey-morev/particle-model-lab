@@ -138,6 +138,10 @@ input[type="number"] { width: 5.2em; font-size: 16px; }
 .limits canvas { height: 290px; }
 .words { grid-area: words; }
 .collider:has(.story) { grid-template: "sliders pictures" auto "sliders story" auto "sliders numbers" auto "sliders plot" auto "sliders words" 1fr / 380px minmax(0, 1fr); }
+.chamber .pictures :is(canvas, h3) { grid-column: 1 / -1; }
+.chamber .pictures canvas { height: 440px; }
+.chamber .pictures h3 { margin: 0; font-size: 15px; }
+.chamber .note { margin: 0 0 6px; }
 .story { grid-area: story; min-height: 9.5em; }
 .story p { margin: 0 0 4px; }
 
@@ -154,6 +158,7 @@ input[type="number"] { width: 5.2em; font-size: 16px; }
   .collider { display: block; padding: 0 12px 24px; }
   .pictures { position: sticky; top: 0; z-index: 1; gap: 6px; padding: 8px 0 4px; background: var(--bg); }
   .pictures canvas { height: 170px; }
+  .chamber .pictures canvas { height: min(300px, 42dvh); }
   .pictures #verdict { font-size: 13px; min-height: 4.4em; }
   .inside { display: block; padding: 0 12px 24px; }
   .picture-zoom { position: sticky; top: 0; z-index: 1; padding: 8px 0 2px; background: var(--bg); }
