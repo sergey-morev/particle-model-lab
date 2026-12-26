@@ -71,6 +71,6 @@ test("numbers are written the way people read them", () => {
   assert.equal(format.time(2.6375e-25), "2.6 × 10⁻²⁵ s");
   assert.equal(format.mass(PDG.particles.tau.mass), "1776.93 ± 0.09 MeV");
   assert.equal(format.mass(PDG.particles.W.mass), "80.3625 ± 0.0077 GeV");
-  assert.equal(format.charge(-1), "−1/3");
+  assert.deepEqual([-1, 2, 0, 3, -3, 6].map(format.charge), ["−1/3", "+2/3", "0", "+1", "−1", "+2"]);
   assert.equal(format.percent(0.0025), "0.25%");
 });

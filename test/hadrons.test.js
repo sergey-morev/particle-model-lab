@@ -85,3 +85,17 @@ test("every task can be solved, and not by an empty bag", () => {
     for (const wrong of ["", "u", "uu"]) assert.ok(!task.fits(look(wrong)), task.name);
   });
 });
+
+test("the printed masses and the lives are those of PDG 2026", () => {
+  const UNIT = { MeV: 1e-3, GeV: 1, u: 0.93149410372 };
+  for (const { sign, mass } of HADRONS) {
+    if (mass.limit) continue;
+    const [, number, unit] = mass.text.match(/^\(?([\d.]+).*?([A-Za-z]+)$/);
+    assert.ok(Math.abs((Number(number) * UNIT[unit]) / mass.value - 1) < 2e-4, `${sign}: ${mass.text} against ${mass.value}`);
+  }
+  // Mean lives in seconds as PDG prints them.
+  for (const [sign, life] of [["π⁺", 2.6033e-8], ["Λ", 2.617e-10], ["n", 878.3], ["Ω⁻", 8.21e-11], ["Λc⁺", 2.026e-13], ["Ξcc⁺⁺", 2.56e-13], ["B⁺", 1.637e-12]]) {
+    const ours = HADRONS.find((h) => h.sign === sign).life.value;
+    assert.ok(Math.abs(ours / life - 1) < 1e-3, `${sign}: ${ours}`);
+  }
+});

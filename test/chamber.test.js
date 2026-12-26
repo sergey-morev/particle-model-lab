@@ -40,6 +40,9 @@ test("bend and momentum are two sides of p = 0.3 B R", () => {
 
 test("side pushes follow eq. 34.16", () => {
   // One radiation length at beta = 1: 13.6 MeV over the momentum.
+  // PDG 2026, atomic and nuclear properties of lead: 6.37 g/cm2 and 11.35 g/cm3.
+  near(LEAD.radiation, 6.37, 1e-9);
+  near(LEAD.density, 11.35, 1e-9);
   near(scatter(1e4, KINDS["e-"].mass, LEAD.radiation / LEAD.density), 13.6 / 1e4, 1e-6);
 });
 
