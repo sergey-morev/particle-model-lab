@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weigh the Z · Particle Model Lab</title>
+    <meta name="description" content="A lab task for first-year students: measure the mass of the Z in real CMS events and give it an honest uncertainty.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <nav>
+        <a href="./">Drop a particle</a>
+        <a href="peak.html">Find the peak</a>
+        <a href="higgs.html">Find the Higgs</a>
+        <a href="collider.html">Build a collider</a>
+        <a href="quarks.html">Pull a quark</a>
+        <a href="beams.html">Smash particles</a>
+        <a href="chamber.html">Read a track</a>
+        <a href="hadrons.html">Build a hadron</a>
+        <a href="task-z.html" aria-current="page">Task: weigh the Z</a>
+      </nav>
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </header>
+    <main class="task">
+      <section>
+        <h2>Task: how well can you weigh the Z?</h2>
+        <p>The Z is a heavy particle that dies at once. Sometimes it leaves two muons or two electrons, and the mass of the pair is the mass of the Z, blurred. You get 10,000 real pairs of each kind from CMS, 2011. Find the mass, and find out how far your own number can be trusted.</p>
+        <p class="note">Bachelor, year 1 to 2. You should know what a mean is. About 45 minutes: our guess, not yet tried with a class. If you have never looked for a peak, find the lighter one in <a href="peak.html">Find the peak</a> first. Leave the Z there for later: that page tells its mass.</p>
+      </section>
+      <section>
+        <h3>1. Predict</h3>
+        <p>If you repeated the measurement with other events, the mass would jump a little by chance. The size of that jump is the counting error.</p>
+        <p id="countingAsk">With 10,000 events instead of 1,000, the counting error will…</p>
+        <div class="states" id="counting" role="group" aria-labelledby="countingAsk"></div>
+        <p id="shiftAsk">You also choose a window around the peak, and another window gives another mass. Will this change shrink with more events too?</p>
+        <div class="states" id="shift" role="group" aria-labelledby="shiftAsk"></div>
+        <label for="why">Why do you think so?</label>
+        <textarea id="why" rows="2" maxlength="1500"></textarea><p class="written"></p>
+        <p class="note" id="frozen" hidden>Your predictions are fixed now, because the table has rows. A wrong one costs nothing if you explain it later.</p>
+      </section>
+      <section>
+        <h3>2. Measure, one change at a time</h3>
+        <p>Write a first row. Then change one thing only, and write the next: the number of events, the window, or the kind of particle. Change each of them at least once.</p>
+        <div class="setup">
+          <div><span id="leptonsAsk">Pairs of</span> <div class="states" id="leptons" role="group" aria-labelledby="leptonsAsk"></div></div>
+          <div><span id="sizesAsk">Events, from the start of the file</span> <div class="states" id="sizes" role="group" aria-labelledby="sizesAsk"></div></div>
+          <p class="window">Window from <input type="number" id="from" min="60" max="120" step="0.1" aria-label="Window from, GeV"> to <input type="number" id="to" min="60" max="120" step="0.1" aria-label="Window to, GeV"> GeV</p>
+        </div>
+        <div class="chart"><canvas id="chart" role="img" aria-label="Histogram of pair masses from 60 to 120 GeV"></canvas><span id="tip" hidden></span></div>
+        <p id="result" aria-live="polite"></p>
+        <div class="buttons"><button type="button" id="write" disabled>Write it in the table</button></div>
+        <p class="note" id="writeNote" aria-live="polite"></p>
+        <div class="scroll" role="region" aria-label="Your table" tabindex="0">
+          <table>
+            <thead><tr><th>Row</th><th>Pairs of</th><th>Events</th><th>Window, GeV</th><th>Mass, GeV</th><th>Counting error, GeV</th><th>Change with window, GeV</th><th>Changed</th><th>Answer</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="note" id="empty">No rows yet.</p>
+        <p class="note" id="late" hidden>* written after the published value was shown.</p>
+        <div id="dataSources"></div>
+      </section>
+      <section>
+        <h3>3. Commit, then compare</h3>
+        <p>Choose the row you trust most as your answer. Then say yourself how far off it may be, all things together. Only after that look at the published value: whoever knows the answer finds it too easily.</p>
+        <p id="chosen"></p>
+        <p><label for="error">My uncertainty: ±</label> <input type="number" id="error" min="0" step="0.01"> GeV</p>
+        <div class="buttons"><button type="button" id="reveal" disabled>Show the published value</button></div>
+        <p id="verdict" aria-live="polite"></p>
+        <div id="answerSources"></div>
+      </section>
+      <section>
+        <h3>4. Explain</h3>
+        <label for="note1">Did your two predictions hold? Name the rows that show it.</label>
+        <textarea id="note1" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <label for="note2">How did you get your uncertainty, and which part of it would not shrink with ten times more events?</label>
+        <textarea id="note2" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <label for="note3">Name one thing this page does not correct for. Which way would it pull the mass, or why can you not tell? How could you test it?</label>
+        <textarea id="note3" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <details>
+          <summary>A hint for the last question</summary>
+          <p>A muon or an electron can radiate a photon on its way. The pair then lacks that energy; CMS <a href="https://arxiv.org/abs/2409.13663">adds such photons back</a> in its Higgs measurement, this page does not. And a detector has to learn its own scale: CMS measured the momentum scale of its muons <a href="https://arxiv.org/abs/1206.4071">to 0.2%, with the help of Z decays</a>. How much is that of your mass? And what does it mean that the Z itself was used?</p>
+        </details>
+      </section>
+      <section>
+        <h3>5. Hand in</h3>
+        <p>Print the page or save it as a PDF: predictions, table, comparison and your three answers.</p>
+        <div class="buttons"><button type="button" id="print">Print or save as PDF</button><button type="button" id="save" disabled>Table as CSV</button><button type="button" id="again">Start again</button></div>
+        <p class="note" id="kept"></p>
+      </section>
+      <section class="teacher">
+        <details>
+          <summary>For the teacher: goal and marking</summary>
+          <p>The goal: a student can tell an error that shrinks with more data from one that does not, and does not mistake a small counting error for a good measurement. For a mean of N values the variance <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf">falls as 1/N</a>.</p>
+          <p>A proposal for marking, 2 points each. Not the distance to the published value, that earns nothing:</p>
+          <ul>
+            <li>The predictions are compared with rows that differ in one thing only.</li>
+            <li>The table changes events, window and kind of particle, each at least once.</li>
+            <li>The uncertainty is larger than the counting error, and its parts are named.</li>
+            <li>One missing effect is named with a direction or a reason for doubt, and with a test.</li>
+          </ul>
+          <p>Marks and time are our proposal and wait for a trial in a class. Rows with a star were written after the published value was shown.</p>
+        </details>
+        <details>
+          <summary>What the page does with the events</summary>
+          <p>Data: <a href="https://opendata.cern.ch/record/545">events derived from the 2011 lepton data</a>, CMS, CERN Open Data, CC0, unchanged. CMS chose them for teaching, with pair masses from 60 to 120 GeV. Only pairs with opposite charges that fly alone are kept, as in Find the peak. A larger number of events contains the smaller one, so two such rows are not independent.</p>
+          <p>The background under the peak is read from two strips beside the window, each as wide as the window itself. The mass is the mean of what is left. The page then moves the window by 1 GeV to each side and gives the larger change; the 1 GeV is our choice. The edges of the wide peak reach into the strips. The published value comes from a fit of the whole curve at <a href="https://arxiv.org/abs/hep-ex/0509008">the LEP collider</a> and later work, not from a mean.</p>
+          <p><a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="src/task-z.js"></script>
+  </body>
+</html>
