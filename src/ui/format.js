@@ -25,7 +25,7 @@ export const charge = (thirds) => {
   if (!thirds) return "0";
   const sign = thirds > 0 ? "+" : "−";
   const n = Math.abs(thirds);
-  return sign + (n === 3 ? "1" : `${n}/3`);
+  return sign + (n % 3 ? `${n}/3` : n / 3);
 };
 
 export const percent = (p) => `${Number((100 * p).toPrecision(p < 0.01 ? 2 : 3))}%`;
