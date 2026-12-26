@@ -11,11 +11,11 @@ Node.js 22 or newer. Nothing to install.
 ```sh
 node tools/serve.js   # then open http://127.0.0.1:4173/
 node --test           # physics and references
-node --test tools/check_pages.js   # opens every page in Chrome; needs playwright-core
+node --test tools/check_pages.js   # opens every page in Chrome and plays three of them like a student; needs playwright-core
 ```
 
 To rebuild the particle numbers from the PDG database: `pip install pdg==2026.0 && python tools/build_particles.py`.
 
 ## Sources and licence
 
-[REFERENCES.csv](REFERENCES.csv) lists every source and how it was checked. Code is under the [MIT licence](LICENSE). `src/data/pdg.js` holds data of the Particle Data Group under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), converted to common units. `data/cms-301`, `data/cms-545` and `data/cms-5200` are CERN Open Data records 301, 545 and 5200, released by CMS under CC0. Other data keeps its own licence.
+[REFERENCES.csv](REFERENCES.csv) lists every source and how it was checked. Code is under the [MIT licence](LICENSE). `src/data/pdg.js` and `src/data/hadrons.js` hold data of the Particle Data Group under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), converted to common units. `data/cms-301`, `data/cms-545` and `data/cms-5200` are CERN Open Data records 301, 545 and 5200, released by CMS under CC0. Other data keeps its own licence.
