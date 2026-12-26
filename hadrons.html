@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Build a hadron · Particle Model Lab</title>
+    <meta name="description" content="Put quarks in a bag: which can stay together, which particle they make, and where its mass comes from.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <nav>
+        <a href="./">Drop a particle</a>
+        <a href="peak.html">Find the peak</a>
+        <a href="higgs.html">Find the Higgs</a>
+        <a href="collider.html">Build a collider</a>
+        <a href="quarks.html">Pull a quark</a>
+        <a href="beams.html">Smash particles</a>
+        <a href="chamber.html">Read a track</a>
+        <a href="hadrons.html" aria-current="page">Build a hadron</a>
+      </nav>
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </header>
+    <main class="collider hadrons">
+      <section class="pictures" aria-label="The bag of quarks">
+        <div class="badge" id="badge"><b>Drawing, not to scale</b></div>
+        <canvas id="bag" role="img"></canvas>
+        <h3 id="storyTitle" aria-live="polite"></h3>
+      </section>
+      <section class="sliders">
+        <h2>Build a hadron</h2>
+        <p>Particles made of quarks are called hadrons. Put quarks in the bag and see which can stay together. Tap a quark in the bag's list to take it out.</p>
+        <h3>Quarks</h3>
+        <div class="states" id="quarks" role="group" aria-label="Add a quark"></div>
+        <h3>Antiquarks</h3>
+        <div class="states" id="antiquarks" role="group" aria-label="Add an antiquark"></div>
+        <h3>In the bag</h3>
+        <div class="states" id="inside" role="group" aria-label="Take a quark out"></div>
+        <h3>Spins</h3>
+        <div class="states" id="spins" role="group" aria-label="Spins of the quarks"></div>
+        <div class="buttons" style="margin-top: 12px"><button type="button" id="empty">Empty the bag</button></div>
+        <h3>Can you build it?</h3>
+        <div class="states" id="tasks" role="group" aria-label="Tasks"></div>
+        <p class="note" id="ask" aria-live="polite"></p>
+      </section>
+      <section class="story" aria-live="polite">
+        <p id="storyText"></p>
+        <p class="note" id="storyMore"></p>
+      </section>
+      <section class="numbers" aria-label="Numbers">
+        <h3>Numbers</h3>
+        <dl id="numbers"></dl>
+      </section>
+      <section class="limits">
+        <h3>Where the mass comes from</h3>
+        <canvas id="masses" role="img"></canvas>
+        <p class="note">The quarks alone weigh little if they are u, d or s. Most of the mass of a proton is <a href="https://arxiv.org/abs/1808.08677">the energy of its quarks and gluons</a>. The model puts that energy into heavier "dressed" quarks and adds the pull between their spins.</p>
+        <div id="massSources"></div>
+      </section>
+      <section class="words">
+        <details>
+          <summary>Which quarks can stay together</summary>
+          <p>Each quark carries one of three colours, each antiquark one of three anticolours. It is only a name for a kind of charge, nothing you could see. <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-quark-model.pdf">Only bags without colour exist</a>: a quark with an antiquark (a meson), or three quarks (a baryon). Then the electric charge is a whole number too. The page checks this for every bag.</p>
+          <p>Four quarks with one antiquark, or two with two, have no colour either. <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-pentaquarks.pdf">Five-quark particles</a> were found by LHCb from 2015 on. The four-quark <a href="https://pdg.lbl.gov/2026/listings/rpp2026-list-T-cc-3875-plus.pdf">Tcc(3875)⁺</a> lies just below the mass of two D mesons. Whether such quarks sit in one bag or two hadrons cling together is <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-non-qqbar-mesons.pdf">still open</a>.</p>
+          <p>The top quark is missing, because <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-top-quark.pdf">it decays before it can form a hadron</a>.</p>
+        </details>
+        <details>
+          <summary>Why three equal quarks need equal spins</summary>
+          <p>Two equal quarks may not be in the same state. In the lowest hadrons all quarks share the same place, so three equal quarks with equal spins look forbidden. But <a href="https://pdg.lbl.gov/2026/listings/rpp2026-list-Delta-1232.pdf">the Δ⁺⁺</a> is just that: u u u with spin 3/2. Colour solves it: the three quarks differ in colour. The colour part changes its sign when two quarks change places, so <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-quark-model.pdf">everything else must not</a>, and three equal quarks have to line up their spins.</p>
+        </details>
+        <details>
+          <summary>How the model finds a mass</summary>
+          <p>It follows <a href="https://arxiv.org/abs/1408.5877">Karliner and Rosner, 2014</a>: add the dressed masses of the quarks (363 MeV for u and d in a baryon, 538 for s), then a term for each pair of spins, larger for lighter quarks, and a binding for heavy pairs. Their numbers were fitted to known hadrons, so agreement there is no surprise.</p>
+          <p>The doubly charmed Ξcc⁺⁺ was a real test. The paper said 3627 ± 12 MeV in 2014. PDG now gives <a href="https://pdg.lbl.gov/2026/">3621.6 ± 0.4 MeV</a>.</p>
+          <p>Where the paper has no formula, the page shows no model mass. The bare masses of the quarks are those of PDG; for u, d and s they depend on the scale chosen, 2 GeV.</p>
+        </details>
+        <details>
+          <summary>What is simplified</summary>
+          <p>Only the lowest hadrons are here: quarks that do not circle each other. <a href="https://pdg.lbl.gov/2026/">PDG</a> lists many more, heavier ones. The arrows show spins as if each had a fixed direction; in a real hadron the directions and the colours are mixed. Positions and sizes in the picture are our choice.</p>
+          <p>Neutral mesons mix: a π⁰ is partly u with ū and partly d with d̄, and η and η′ hold s with s̄ as well. The page shows every particle in which your pair takes part. The model leaves the mixing out, so its mass for u ū without spin is that of the π⁰ only. K⁰ and its antiparticle also mix, so no lifetime is given.</p>
+          <p>"PDG gives no mass" means the PDG database of 2026 has none for this bag. For the <a href="https://pdg.lbl.gov/2026/listings/rpp2026-list-Xi-cc-plus.pdf">Ξcc⁺ (d c c)</a> it lists an old claim near 3519 MeV that later searches did not confirm. We do not use it.</p>
+          <p><a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="src/hadrons.js"></script>
+  </body>
+</html>
