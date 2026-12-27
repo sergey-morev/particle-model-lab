@@ -81,3 +81,12 @@ test("tau pairs start at twice the tau mass and approach the simple high-energy 
   assert.ok(pairRate(2 * mass + 0.05, mass) > 1);
   close(pairRate(200, mass), 86.8 / 200 ** 2, 1e-4, "far above");
 });
+
+test("the mass limit of the electron neutrino holds for all three masses", () => {
+  // Eq. 14.97 of the PDG 2026 review: the limit is on a mean of the squared masses. The numbers are those of its table 14.7.
+  const [m21, m32, s12, s13] = [7.49e-5, 2.438e-3, 0.308, 0.02215];
+  const limit = PDG.particles.nu.mass.value * 1e9;
+  const light = limit ** 2 - m21 * (1 - (1 - s13) * (1 - s12)) - m32 * s13;
+  const masses = [light, light + m21, light + m21 + m32].map(Math.sqrt);
+  assert.deepEqual(masses.map((m) => m.toFixed(2)), ["0.45", "0.45", "0.45"]);
+});
