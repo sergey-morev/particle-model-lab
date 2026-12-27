@@ -4,7 +4,7 @@ import { colour, prepare } from "./canvas.js";
 const PAD = { left: 38, right: 10, top: 12, bottom: 34 };
 
 export function createHistogram(canvas, tip, onWindow) {
-  // snap: the smallest step of the window; ticks: distance between axis labels; curve: events per GeV at a mass, or null.
+  // snap: the smallest step of the window; ticks: distance between axis labels; first: the first of them, if not the edge; curve: events per GeV at a mass, or null.
   let data = { bins: [], range: [2, 5], width: 0.05, window: null, snap: 0.01, ticks: 0.5, label: "", curve: null };
   let hover = -1;
   let frame = 0;
@@ -73,7 +73,7 @@ export function createHistogram(canvas, tip, onWindow) {
     }
     ctx.fillStyle = colour("muted");
     ctx.textAlign = "center";
-    for (let m = data.range[0]; m <= data.range[1] + 1e-9; m += data.ticks) ctx.fillText(m.toFixed(data.ticks < 1 ? 1 : 0), X(m), floor + 15);
+    for (let m = data.first ?? data.range[0]; m <= data.range[1] + 1e-9; m += data.ticks) ctx.fillText(m.toFixed(data.ticks < 1 ? 1 : 0), X(m), floor + 15);
     ctx.fillText(data.label, PAD.left + (box.w - PAD.left - PAD.right) / 2, floor + 30);
   }
 

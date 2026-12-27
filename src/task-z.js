@@ -5,34 +5,24 @@ import { changed, distance, toCsv, weigh } from "./physics/record.js";
 import * as format from "./ui/format.js";
 import { createHistogram } from "./ui/histogram.js";
 import { buttons, press } from "./ui/parts.js";
+import { createSheet, rowButton, tableRow } from "./ui/sheet.js";
 import { sources } from "./ui/sources.js";
 import { themeSwitch } from "./ui/theme.js";
 
 const $ = (id) => document.getElementById(id);
-const KEY = "pml-task-z";
 const RANGE = [60, 120];
 const FILES = { muons: ["data/cms-545/Zmumu.csv", "mu"], electrons: ["data/cms-545/Zee.csv", "e"] };
 const CUTS = { charges: "opposite", alone: true };
 const NEEDED = 3; // rows before the published value can be shown
 const MOST = 12; // rows on a sheet
 const Z = PDG.particles.Z.mass;
-const NOTES = ["why", "note1", "note2", "note3"];
 
 const fresh = () => ({ counting: null, shift: null, rows: [], answer: null, error: "", shown: false, notes: {} });
-let sheet = fresh();
-try {
-  const kept = JSON.parse(localStorage.getItem(KEY));
-  const whole = (r) => FILES[r?.lepton] && ["events", "from", "to", "mass", "counting", "shift"].every((name) => Number.isFinite(r[name]));
-  if (Array.isArray(kept?.rows) && kept.rows.every(whole) && (!kept.shown || kept.rows[kept.answer])) sheet = { ...fresh(), ...kept };
-} catch { /* storage closed or damaged: start with an empty sheet */ }
-function keep() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(sheet));
-    $("kept").textContent = "Kept in this browser only. Nothing is sent anywhere.";
-  } catch {
-    $("kept").textContent = "This browser keeps nothing: print the sheet before you close the page.";
-  }
-}
+const whole = (r) => FILES[r?.lepton] && ["events", "from", "to", "mass", "counting", "shift"].every((name) => Number.isFinite(r[name]));
+const { now: sheet, show, keep } = createSheet({
+  key: "pml-task-z", fresh, notes: ["why", "note1", "note2", "note3"], draw, toCsv, file: "mass-of-the-z.csv",
+  whole: (kept) => kept.rows.every(whole) && (!kept.shown || kept.rows[kept.answer]),
+});
 
 let lepton = "muons";
 let events = 1000;
@@ -65,25 +55,16 @@ function measure() {
   press($("sizes"), (value) => value === events);
 }
 
-function button(text, label, onClick) {
-  const b = Object.assign(document.createElement("button"), { type: "button", textContent: text });
-  b.setAttribute("aria-label", label);
-  b.addEventListener("click", onClick);
-  return b;
-}
-
 function table() {
   $("rows").replaceChildren(...sheet.rows.map((r, i) => {
-    const line = document.createElement("tr");
-    const cells = [`${i + 1}${r.late ? "*" : ""}`, r.lepton, r.events.toLocaleString("en-US"), `${r.from} to ${r.to}`, r.mass.toFixed(2), r.counting.toFixed(3), r.shift.toFixed(2), changed(r, sheet.rows[i - 1]).join(", ")];
-    line.append(...cells.map((text) => Object.assign(document.createElement("td"), { textContent: text })));
+    const line = tableRow([`${i + 1}${r.late ? "*" : ""}`, r.lepton, r.events.toLocaleString("en-US"), `${r.from} to ${r.to}`, r.mass.toFixed(2), r.counting.toFixed(3), r.shift.toFixed(2), changed(r, sheet.rows[i - 1]).join(", ")]);
     const last = document.createElement("td");
-    const mine = button(sheet.answer === i ? "my answer" : "choose", `Row ${i + 1} as my answer`, () => { sheet.answer = i; show(); });
+    const mine = rowButton(sheet.answer === i ? "my answer" : "choose", `Row ${i + 1} as my answer`, () => { sheet.answer = i; show(); });
     mine.setAttribute("aria-pressed", String(sheet.answer === i));
     mine.disabled = sheet.shown;
     last.append(mine);
     if (!sheet.shown) {
-      last.append(button("×", `Take row ${i + 1} out`, () => {
+      last.append(rowButton("×", `Take row ${i + 1} out`, () => {
         sheet.rows.splice(i, 1);
         if (sheet.answer === i) sheet.answer = null;
         else if (sheet.answer > i) sheet.answer--;
@@ -114,24 +95,17 @@ function compare() {
     + (times <= 2 ? "Your uncertainty covers the gap. Say in step 4 what it is made of." : "Your uncertainty does not cover the gap. That is no failed task: something is missing in it. Step 4 asks what.");
 }
 
-function show() {
+function draw() {
   const frozen = sheet.rows.length > 0;
   for (const id of ["counting", "shift"]) {
     press($(id), (value) => value === sheet[id]);
     for (const b of $(id).children) b.disabled = frozen;
   }
   $("frozen").hidden = !frozen;
-  for (const id of NOTES) {
-    if ($(id).value !== (sheet.notes[id] ?? "")) $(id).value = sheet.notes[id] ?? "";
-    $(id).nextElementSibling.textContent = $(id).value || "(empty)";
-  }
   if ($("error").value !== sheet.error) $("error").value = sheet.error;
-  $("save").disabled = !sheet.rows.length;
-  $("again").textContent = "Start again";
   table();
   compare();
   measure();
-  keep();
 }
 
 async function load(name) {
@@ -161,17 +135,6 @@ $("write").addEventListener("click", () => {
 });
 $("error").addEventListener("input", () => { sheet.error = $("error").value; compare(); keep(); });
 $("reveal").addEventListener("click", () => { sheet.shown = true; show(); });
-for (const id of NOTES) $(id).addEventListener("input", () => { sheet.notes[id] = $(id).value; $(id).nextElementSibling.textContent = $(id).value || "(empty)"; keep(); });
-$("print").addEventListener("click", () => print());
-$("save").addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([toCsv(sheet.rows)], { type: "text/csv" }));
-  Object.assign(document.createElement("a"), { href: url, download: "mass-of-the-z.csv" }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-$("again").addEventListener("click", () => {
-  if ($("again").textContent === "Start again") $("again").textContent = "Empty the whole sheet?";
-  else { sheet = fresh(); show(); }
-});
 $("dataSources").append(sources(["cms-545", "cms-wz", "pdg-statistics"]));
 $("answerSources").append(sources(["pdg-2026", "blind"]));
 themeSwitch(() => chart.redraw());

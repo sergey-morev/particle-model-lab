@@ -376,7 +376,128 @@ async function higgs(page) {
   await says(page, ".result", "Two whole Z weigh 182 GeV", "near 91 GeV is the Z itself", "3 sigma is about 1 in 700, 5 sigma about 1 in 3.5 million", "counted 9 events and expected 3.8 without a Higgs", "Higgs candidate events from 2011 and 2012");
 }
 
+// The study task on the same events, from the first question to the sheet.
+async function higgsTask(page) {
+  const masses = ["2e2mu", "4e", "4mu"].flatMap((kind) => [2011, 2012].flatMap((year) => rows(`cms-5200/${kind}_${year}.csv`).map((r) => r.M))).filter((m) => m >= 104 && m < 166);
+  const cells = async (n) => page.locator(`#rows tr:nth-child(${n}) td`).allInnerTexts();
+  const bars = async () => (await drawn(page, "chart")).filter((d) => d.what === "fillRect" && ["#0b7261", "#6b7079"].includes(d.fill)).length;
+  await page.waitForFunction(() => !document.querySelector("#result").textContent.startsWith("Loading"));
+  await mark(page, 121.5, 130.5);
+  assert.equal(await page.isEnabled("#write"), false, "no window before the predictions");
+  assert.equal(await bars(), 0, "the events are hidden");
+  assert.match(await page.innerText("#result"), /stay hidden/);
+  await press(page, "#best", "below 1 sigma");
+  await press(page, "#fair", "too small");
+  await page.click("#write");
+  assert.ok(await bars() > 10, "the events are shown");
+  assert.equal(await page.locator("#best button:enabled, #fair button:enabled").count(), 0, "the predictions are fixed");
+  // 12 events against 6: 0.39%, 2.7 sigma, from the binomial formula.
+  const first = await cells(1);
+  assert.deepEqual(first.slice(0, 8), ["1", "CMS", "121.5 to 130.5", "before looking", "12", "6", `${(100 * odds3(12, 18)).toFixed(2)}%`, "2.7"]);
+  close(parseFloat(first[8]), 5, 2.5, "the chance anywhere");
+  assert.equal(await page.locator("#rows tr:first-child button").count(), 1, "the first window cannot be taken out");
+  // The hunt on the real events.
+  await mark(page, 119, 127);
+  const inside = masses.filter((m) => m >= 119 && m < 127).length;
+  const sides = masses.filter((m) => m >= 111 && m < 135).length - inside;
+  assert.ok((await page.innerText("#result")).startsWith(`${inside} events in the window, ${sides} in the two strips`));
+  await page.click("#write");
+  assert.deepEqual((await cells(2)).slice(3, 6), ["after looking", String(inside), String(sides)]);
+  assert.match(await page.innerText("#verdict"), /3 more sets without a Higgs/);
+  // Three sets without a particle, each a new one; a look at the real events in between does not change the set.
+  await press(page, "#sets", "made up, no Higgs");
+  const seen = new Set();
+  for (let set = 1; set <= 3; set++) {
+    assert.match(await page.innerText("#setName"), new RegExp(`^Set ${set}, made up by chance`));
+    await mark(page, 120, 130);
+    const before = await page.innerText("#result");
+    await press(page, "#sets", "real, from CMS");
+    await press(page, "#sets", "made up, no Higgs");
+    assert.equal(await page.innerText("#result"), before, "the set waits");
+    // As many events as the real ones: the bars add up.
+    const { bars: list } = await chart(page);
+    close(list.reduce((sum, b) => sum + b.n, 0), masses.length, 0.1, "as many events as the real ones");
+    seen.add(list.map((b) => `${b.from.toFixed(0)}:${b.n.toFixed(0)}`).join());
+    await page.click("#write");
+    assert.equal((await cells(set + 2))[1], `no Higgs, set ${set}`);
+  }
+  assert.equal(seen.size, 3, "three different sets");
+  assert.equal(await page.isEnabled("#reveal"), false, "nothing is shown before the student commits");
+  assert.ok(!(await page.innerText("main")).includes("125.13"), "the published value stays hidden");
+  assert.equal(await page.locator("#rows tr:nth-child(3)").getByRole("button", { name: "as my answer" }).count(), 0, "a made-up row is no answer");
+  await page.locator("#rows tr:nth-child(1) button").first().click();
+  await press(page, "#claim", "There is a hint; it may be chance");
+  await page.fill("#note1", "<b>rows 3 to 5</b>");
+  await page.click("#reveal");
+  const mine = odds3(12, 18);
+  const better = [];
+  for (const n of [3, 4, 5]) { const row = await cells(n); if (Number(row[4]) * 2 > Number(row[5]) && odds3(Number(row[4]), Number(row[4]) + Number(row[5])) <= mine) better.push(n); }
+  await says(page, "#verdict", "3.2 sigma from its own four-lepton events, and 5.0 sigma together", "You have 2.7.", `you wrote down 3 bumps, and ${["none was", "one was", "2 were", "3 were"][better.length]} at least as good`,
+    "the chance in this window is the fair one", "Your claim fits", "at 125.13 ± 0.11 GeV, and your window holds it");
+  await press(page, "#sets", "real, from CMS");
+  await mark(page, 140, 150);
+  await page.click("#write");
+  assert.deepEqual(await page.locator("#answerSources a").evaluateAll((links) => links.map((a) => a.getAttribute("href")).filter((href) => href.includes("arxiv"))), ["https://arxiv.org/abs/1207.7235"], "the numbers of CMS lead to CMS");
+  await page.fill("#note2", "typed last");
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator("#rows tr").count(), 6, "the sheet survives a reload");
+  assert.equal((await cells(6))[0], "6*", "a late row carries a star");
+  assert.equal(await page.inputValue("#note1"), "<b>rows 3 to 5</b>");
+  assert.equal(await page.inputValue("#note2"), "typed last", "a note is kept as it is typed");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.click("#save")]);
+  assert.equal(file.suggestedFilename(), "higgs-or-chance.csv");
+  // A second go: the sheet remembers that the events were seen, and the other verdicts.
+  await page.click("#again");
+  assert.equal(await page.locator("#rows tr").count(), 6, "one click empties nothing");
+  await page.click("#again");
+  assert.equal(await page.locator("#rows tr").count(), 0);
+  assert.equal(await bars(), 0, "the events are hidden again");
+  await press(page, "#best", "more than 2 sigma");
+  await press(page, "#fair", "right");
+  await mark(page, 110, 116);
+  await page.click("#write");
+  assert.equal((await cells(1))[3], "seen before");
+  await page.click("#write");
+  await press(page, "#sets", "made up, no Higgs");
+  for (let i = 0; i < 4; i++) await page.click("#write");
+  await page.locator("#rows tr:nth-child(6) button").last().click();
+  await page.locator("#rows tr:nth-child(2) button").first().click();
+  await press(page, "#claim", "We found a new particle");
+  await page.click("#reveal");
+  await says(page, "#verdict", "the fair number is the chance anywhere", "do not carry your claim", "your window misses it");
+  await page.click("#again");
+  await page.click("#again");
+  await press(page, "#best", "1 to 2 sigma");
+  await press(page, "#fair", "too large");
+  await mark(page, 110, 116);
+  await page.click("#write");
+  await page.click("#write");
+  await press(page, "#sets", "made up, no Higgs");
+  for (let i = 0; i < 3; i++) await page.click("#write");
+  await page.locator("#rows tr:nth-child(1) button").first().click();
+  await press(page, "#claim", "There is a hint; it may be chance");
+  await page.click("#reveal");
+  await says(page, "#verdict", "not even a hint");
+  // The answer stays with its row when a row above it goes; a damaged sheet gives an empty one.
+  await page.click("#again");
+  await page.click("#again");
+  await press(page, "#best", "1 to 2 sigma");
+  await press(page, "#fair", "right");
+  for (const [a, b] of [[110, 116], [112, 118], [121.5, 130.5]]) {
+    await mark(page, a, b);
+    await page.click("#write");
+  }
+  await page.locator("#rows tr:nth-child(3) button").first().click();
+  await page.locator("#rows tr:nth-child(2) button").last().click();
+  await says(page, "#chosen", "Your row 2: 121.5 to 130.5 GeV");
+  await page.evaluate(() => localStorage.setItem("pml-task-higgs", JSON.stringify({ rows: [{ when: "before" }] })));
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal(await page.locator("#rows tr").count(), 0, "a damaged sheet is not used");
+  assert.match(await page.innerText("#result"), /Drag across the chart/);
+}
+
 export const EVENT_PLAYS = [
   { name: "Find the peak: every number, bar and track is that of the CMS events", page: "peak.html", play: peaks },
   { name: "Find the Higgs: events, bump, chance and verdicts are right", page: "higgs.html", play: higgs },
+  { name: "the task Higgs or chance can be done from the first question to the sheet", page: "task-higgs.html", play: higgsTask },
 ];
