@@ -6,8 +6,8 @@ import { PDG } from "../src/data/pdg.js";
 import { parseEvents, select } from "../src/physics/peak.js";
 import { weigh } from "../src/physics/record.js";
 
-const close = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a}, expected ${b}`);
-const press = (page, box, name) => page.locator(box).getByRole("button", { name, exact: true }).click();
+export const close = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a}, expected ${b}`);
+export const press = (page, box, name) => page.locator(box).getByRole("button", { name, exact: true }).click();
 const slide = (page, id, value) => page.locator(id).evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }, value);
 const title = (page) => page.innerText("#storyTitle");
 
@@ -23,11 +23,11 @@ export function recordDrawings() {
     };
   }
 }
-async function drawn(page, id) {
+export async function drawn(page, id) {
   await page.waitForTimeout(80); // the next frame
   return page.evaluate((name) => document.getElementById(name).drawn, id);
 }
-const texts = (drawing) => drawing.filter((d) => d.what === "fillText").map((d) => d.at[0]);
+export const texts = (drawing) => drawing.filter((d) => d.what === "fillText").map((d) => d.at[0]);
 
 // The list of numbers as { name: text }.
 const numbers = (page) => page.locator("#numbers").evaluate((dl) => Object.fromEntries([...dl.querySelectorAll("dt")].map((dt) => [dt.textContent, dt.nextElementSibling.textContent])));
