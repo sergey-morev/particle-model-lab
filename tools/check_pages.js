@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { PLAYS, recordDrawings } from "./plays.js";
 import { DROP_PLAYS } from "./plays-drop.js";
 import { EVENT_PLAYS } from "./plays-events.js";
+import { TRACK_PLAYS } from "./plays-track.js";
 
 const require = createRequire(import.meta.url);
 const HOME = "http://127.0.0.1:4173/";
@@ -64,6 +65,9 @@ describe("pages", { concurrency: 4 }, () => { for (const [screen, options] of Ob
     await page.addInitScript(() => {
       Date.now = () => 1;
       crypto.getRandomValues = (list) => list.fill(1);
+      // A frame carries the time when it began, which can lie before the click that asked for it. Here it always does.
+      const next = requestAnimationFrame;
+      window.requestAnimationFrame = (draw) => next((time) => draw(time - 30));
     });
     page.setDefaultTimeout(5000);
     const broken = new Set();
@@ -128,7 +132,7 @@ describe("pages", { concurrency: 4 }, () => { for (const [screen, options] of Ob
   });
 } });
 
-describe("a reader plays", { concurrency: 4 }, () => { for (const { name, page: file, play } of [...PLAYS, ...DROP_PLAYS, ...EVENT_PLAYS]) {
+describe("a reader plays", { concurrency: 4 }, () => { for (const { name, page: file, play } of [...PLAYS, ...DROP_PLAYS, ...EVENT_PLAYS, ...TRACK_PLAYS]) {
   test(name, { timeout: 60000 }, async () => {
     const context = await browser.newContext(SCREENS.phone);
     const page = await context.newPage();

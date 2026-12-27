@@ -8,7 +8,7 @@ import { weigh } from "../src/physics/record.js";
 
 export const close = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a}, expected ${b}`);
 export const press = (page, box, name) => page.locator(box).getByRole("button", { name, exact: true }).click();
-const slide = (page, id, value) => page.locator(id).evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }, value);
+export const slide = (page, id, value) => page.locator(id).evaluate((el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }, value);
 const title = (page) => page.innerText("#storyTitle");
 
 // Runs in the page before its own code: notes what is drawn on each canvas since it was last wiped.

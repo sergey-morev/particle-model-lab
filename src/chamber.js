@@ -1,7 +1,7 @@
 import { CHAMBER, FAMILIES, FIELD, KINDS } from "./data/chamber.js";
-import { count, cross, density, momentum, radius } from "./physics/chamber.js";
+import { count, cross, momentum, radius } from "./physics/chamber.js";
 import { makeRng } from "./physics/rng.js";
-import { createChamber, createMap } from "./ui/chamber.js";
+import { BEND, CURVES, createChamber, createMap } from "./ui/chamber.js";
 import * as format from "./ui/format.js";
 import { buttons, list, press } from "./ui/parts.js";
 import { sources } from "./ui/sources.js";
@@ -11,7 +11,6 @@ const $ = (id) => document.getElementById(id);
 const drawings = [createChamber($("chamber")), createMap($("map"))];
 const [chamberView, mapView] = drawings;
 const dice = makeRng(Date.now());
-const curves = Object.keys(FAMILIES).map((id) => ({ id, name: { e: "e", mu: "μ", p: "p" }[id], tag: { e: 24, mu: 62, p: 330 }[id], of: (p) => density(p, Object.values(KINDS).find((k) => k.family === id).mass) }));
 const HALVES = { upper: "Above the lead", lower: "Below the lead" };
 const cm = (r) => `${format.number(Number(r.toPrecision(3)))} cm`;
 const mev = (p) => `${format.number(Number(p.toPrecision(2)))} MeV`;
@@ -19,9 +18,6 @@ const mev = (p) => `${format.number(Number(p.toPrecision(2)))} MeV`;
 let field = FIELD.start;
 let kind, seed, track, way, half, read, named;
 let [right, tried] = [0, 0];
-
-// The slider runs evenly in the logarithm: 3 cm to 5 m.
-const toRadius = (s) => 3 * (500 / 3) ** s;
 
 const heavier = (id) => format.number(Math.round(KINDS[id].mass / KINDS["e-"].mass));
 const PROOF = {
@@ -70,7 +66,7 @@ function show(fly) {
   $("score").textContent = tried ? `Named at the first try: ${right} of ${tried}` : "";
   list($("numbers"), rows());
   chamberView.show({ track, half: track[half], reach: read[half], flown: solved }, fly);
-  mapView.show({ curves, points: Object.keys(HALVES).filter((name) => read[name]).map((name) => ({ name: name === "upper" ? "above" : "below", p: measured(name), ...count(track[name]) })) });
+  mapView.show({ curves: CURVES, points: Object.keys(HALVES).filter((name) => read[name]).map((name) => ({ name: name === "upper" ? "above" : "below", p: measured(name), ...count(track[name]) })) });
   $("chamber").setAttribute("aria-label", `A track that crosses the lead plate.${solved ? ` It is ${KINDS[kind].name.toLowerCase()}, flying ${track.up ? "up" : "down"}.` : ` True radius of the bend: ${["upper", "lower"].map((name) => `${cm(radius(track[name].middle.p, field))} ${name === "upper" ? "above" : "below"} the lead`).join(", ")}.`}`);
 }
 
@@ -92,7 +88,7 @@ function fresh() {
 buttons($("ways"), [["Up", "up"], ["Down", "down"]], (next) => { way = next; named = null; show(); });
 buttons($("halves"), Object.entries(HALVES).map(([id, name]) => [name, id]), (next) => {
   half = next;
-  if (read[half]) $("bend").value = Math.log(read[half] / 3) / Math.log(500 / 3);
+  if (read[half]) $("bend").value = BEND.write(read[half]);
   show();
 });
 buttons($("names"), Object.entries(KINDS).map(([id, k]) => [`${k.name} ${k.sign === "p" ? "" : k.sign}`.trim(), id]), (next) => {
@@ -101,7 +97,7 @@ buttons($("names"), Object.entries(KINDS).map(([id, k]) => [`${k.name} ${k.sign 
   if (named === kind) way = track.up ? "up" : "down";
   show(named === kind);
 });
-$("bend").addEventListener("input", () => { read[half] = toRadius(Number($("bend").value)); show(); });
+$("bend").addEventListener("input", () => { read[half] = BEND.read(Number($("bend").value)); show(); });
 Object.assign($("field"), { min: FIELD.least, max: FIELD.most, step: 0.1, value: field });
 $("field").addEventListener("input", () => { field = Number($("field").value); place(); show(); });
 $("fresh").addEventListener("click", fresh);

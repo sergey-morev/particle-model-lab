@@ -117,7 +117,7 @@ a { color: var(--accent); }
 .plot h2 { margin: 0; }
 .plot p { margin: 4px 0; color: var(--muted); }
 .chart { position: relative; flex: 1; min-height: 300px; }
-#chart { position: absolute; inset: 0; touch-action: pan-y; cursor: crosshair; }
+#chart, .task .chart canvas { position: absolute; inset: 0; touch-action: pan-y; cursor: crosshair; }
 .cuts > label, .cuts fieldset label { display: flex; align-items: center; gap: 6px; min-height: 30px; }
 fieldset { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; padding: 0; border: 0; }
 legend { padding: 0; }
@@ -168,7 +168,13 @@ input[type="number"] { width: 5.2em; font-size: 16px; }
 .task h3 { margin: 26px 0 6px; font-size: 16px; }
 .task p { margin: 6px 0; }
 .task .chart { height: 300px; margin: 10px 0; }
-.task .setup { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.task .photo { height: min(420px, 88vw); }
+.task .photo canvas { cursor: default; }
+.task .bends { flex: 1; min-width: 240px; }
+.task .bends input { width: 100%; }
+.task #verdict li { margin: 8px 0; }
+.task #result { white-space: pre-line; }
+.task .setup { align-items: start; display: flex; flex-wrap: wrap; gap: 8px 28px; }
 .task textarea { width: 100%; padding: 6px 8px; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 4px; }
 .task label[for^="note"], .task label[for="why"] { display: block; margin-top: 10px; }
 .task .states + .buttons { margin-top: 10px; }
@@ -188,7 +194,7 @@ input[type="number"] { width: 5.2em; font-size: 16px; }
   .task .scroll { overflow: visible; }
 }
 
-@media (max-width: 1430px) { nav { order: 1; width: 100%; } }
+@media (max-width: 1560px) { nav { order: 1; width: 100%; } }
 @media (max-width: 800px) {
   .collider { display: block; padding: 0 12px 24px; }
   .pictures { position: sticky; top: 0; z-index: 1; gap: 6px; padding: 8px 0 4px; background: var(--bg); }

@@ -19,10 +19,11 @@ New here? [How to play](https://sergey-morev.github.io/particle-model-lab/?how) 
 | [Find the peak](https://sergey-morev.github.io/particle-model-lab/peak.html) | Dig the J/ψ and the Z out of 22,000 lepton pairs | Real CMS events, 2010 and 2011 |
 | [Find the Higgs](https://sergey-morev.github.io/particle-model-lab/higgs.html) | Look for a bump in 278 four-lepton events and ask whether chance could have made it | Real CMS events, 2011 and 2012 |
 
-Two study tasks can be handed in, both for a bachelor class. Neither has been tried with a class yet.
+Three study tasks can be handed in, all for a bachelor class. None has been tried with a class yet.
 
 - [Weigh the Z](https://sergey-morev.github.io/particle-model-lab/task-z.html): predict, measure in the CMS events, commit to an uncertainty, and only then see the published mass.
 - [Higgs or chance](https://sergey-morev.github.io/particle-model-lab/task-higgs.html): fix a window before you look, then hunt for bumps in events that hold no particle, and decide what you may claim.
+- [Three tracks](https://sergey-morev.github.io/particle-model-lab/task-track.html): measure three unknown tracks in a cloud chamber, name the particles without hints, and say what you cannot tell.
 
 Masses, lifetimes and decay odds are the Particle Data Group's 2026 values, and every drop keeps energy, momentum and charge. Jets and the detector are simplified, and the page says where. All pictures are drawn here from data or formulas; none is copied from a paper. What comes next is in the [project brief](docs/PROJECT_BRIEF.md). A sibling of [Space Model Lab](https://github.com/sergey-morev/space-model-lab-v3).
 
