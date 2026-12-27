@@ -171,24 +171,25 @@ input[type="number"] { width: 5.2em; font-size: 16px; }
 .task .setup { display: flex; flex-wrap: wrap; gap: 8px 28px; }
 .task textarea { width: 100%; padding: 6px 8px; font: inherit; font-size: 16px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 4px; }
 .task label[for^="note"], .task label[for="why"] { display: block; margin-top: 10px; }
+.task .states + .buttons { margin-top: 10px; }
 .task .written { display: none; }
 .task .scroll { overflow-x: auto; margin-top: 10px; }
 .task table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .task :is(th, td) { padding: 5px 8px 5px 0; text-align: left; border-bottom: 1px solid var(--border); }
-.task th { font-weight: 600; vertical-align: bottom; }
+.task th { font-weight: 600; vertical-align: bottom; white-space: normal; }
 .task td { white-space: nowrap; }
 .task td button { min-height: 28px; margin-right: 6px; color: var(--accent); background: none; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
 .task td button[aria-pressed="true"] { border-color: var(--accent); }
 @media print {
   :root, :root[data-theme="dark"] { color-scheme: light; --bg: #fff; --panel: #fff; --border: #bbb; --text: #000; --muted: #444; --accent: #0b7261; }
-  body:has(.task) header, .task :is(.buttons, .teacher, textarea, details, .setup, .chart, #result, #writeNote, #kept) { display: none; }
+  body:has(.task) header, .task :is(.buttons, .teacher, textarea, details, .setup, .window, .chart, #setName, #result, #writeNote, #kept) { display: none; }
   .task .written { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
   .task .states button:not([aria-pressed="true"]), .task td button:not([aria-pressed="true"]) { display: none; }
   .task .scroll { overflow: visible; }
 }
 
+@media (max-width: 1430px) { nav { order: 1; width: 100%; } }
 @media (max-width: 800px) {
-  nav { order: 1; width: 100%; }
   .collider { display: block; padding: 0 12px 24px; }
   .pictures { position: sticky; top: 0; z-index: 1; gap: 6px; padding: 8px 0 4px; background: var(--bg); }
   .pictures canvas { height: 170px; }

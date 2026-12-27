@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Higgs or chance · Particle Model Lab</title>
+    <meta name="description" content="A lab task for students: is the bump in real CMS events the Higgs or luck? Fix a window, hunt for bumps where there is no particle, and decide what you may claim.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <nav>
+        <a href="./">Drop a particle</a>
+        <a href="peak.html">Find the peak</a>
+        <a href="higgs.html">Find the Higgs</a>
+        <a href="collider.html">Build a collider</a>
+        <a href="quarks.html">Pull a quark</a>
+        <a href="beams.html">Smash particles</a>
+        <a href="chamber.html">Read a track</a>
+        <a href="hadrons.html">Build a hadron</a>
+        <a href="task-z.html">Task: weigh the Z</a>
+        <a href="task-higgs.html" aria-current="page">Task: Higgs or chance</a>
+      </nav>
+      <a class="how" href="./?how">How to play</a>
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </header>
+    <main class="task">
+      <section>
+        <h2>Task: is it the Higgs, or chance?</h2>
+        <p>A Higgs can leave four electrons or muons, and their mass together is then the mass of the Higgs, blurred. CMS recorded such events in 2011 and 2012. A few of them pile up in one place. Is that a particle, or luck? You will find out how far your own eyes can be trusted.</p>
+        <p class="note">Bachelor, year 2 to 3. You should know what a probability is. About 45 minutes: our guess, not yet tried with a class. Do this before <a href="higgs.html">Find the Higgs</a>: that page shows the events at once.</p>
+      </section>
+      <section>
+        <h3>1. Predict</h3>
+        <p>You will put a window on a chart. The page counts the events inside and in two strips beside it, and tells how often chance alone would fill the window that well. Physicists write a small chance in sigma: 1 sigma is about 1 in 6, 2 sigma 1 in 44, 3 sigma 1 in 700, 5 sigma 1 in 3.5 million.</p>
+        <p id="bestAsk">You will also get events with no particle in them at all, spread by chance. You may move the window until you find the best bump. How good will it be, typically?</p>
+        <div class="states" id="best" role="group" aria-labelledby="bestAsk"></div>
+        <p id="fairAsk">Someone looks at the events first and then puts the window on the best bump. The chance of luck that the page tells for this window is…</p>
+        <div class="states" id="fair" role="group" aria-labelledby="fairAsk"></div>
+        <label for="why">Why do you think so?</label>
+        <textarea id="why" rows="2" maxlength="1500"></textarea><p class="written"></p>
+        <p class="note" id="frozen" hidden>Your predictions are fixed now, because you have seen the events. A wrong one costs nothing if you explain it later.</p>
+      </section>
+      <section>
+        <h3 id="tryTitle">2. Fix a window before you look</h3>
+        <p id="before">Choose where to look while the chart is still empty. A reason from outside these events is best. ATLAS, the other large experiment, saw its new particle at <a href="https://arxiv.org/abs/1207.7214">126.0 ± 0.4 ± 0.4 GeV</a>, in collisions of its own. CMS blurs the mass of four leptons <a href="https://arxiv.org/abs/1207.7235">by 1 to 2 GeV</a>, so leave some room on each side.</p>
+        <div id="after" hidden>
+          <p>Now hunt. First on the real events: move the window and see whether you can make the bump look better. Then on made-up events, as many as the real ones but with no Higgs in them: find the best bump in at least three sets, and write each down.</p>
+          <div class="setup"><div><span id="setsAsk">Events</span> <div class="states" id="sets" role="group" aria-labelledby="setsAsk"></div></div></div>
+          <p class="note" id="setName"></p>
+        </div>
+        <p class="window">Window from <input type="number" id="from" min="104" max="166" step="0.5" aria-label="Window from, GeV"> to <input type="number" id="to" min="104" max="166" step="0.5" aria-label="Window to, GeV"> GeV</p>
+        <div class="chart"><canvas id="chart" role="img" aria-label="Histogram of four-lepton masses from 104 to 166 GeV"></canvas><span id="tip" hidden></span></div>
+        <p id="result" aria-live="polite"></p>
+        <div class="buttons"><button type="button" id="write" disabled>Fix it and show the events</button></div>
+        <p class="note" id="writeNote" aria-live="polite"></p>
+        <div class="scroll" role="region" aria-label="Your table" tabindex="0">
+          <table>
+            <thead><tr><th>Row</th><th>Events</th><th>Window, GeV</th><th>Window chosen</th><th>Inside</th><th>In the strips</th><th>Chance here</th><th>Sigma</th><th>Chance anywhere</th><th>Answer</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="note" id="empty">No rows yet.</p>
+        <p class="note">Chance here: how often chance alone fills this window that well. Chance anywhere: how often events spread by chance have a bump as good as this somewhere from 104 to 166 GeV, for a window of this width.</p>
+        <p class="note" id="late" hidden>* written after the published result was shown.</p>
+        <div id="dataSources"></div>
+      </section>
+      <section>
+        <h3>3. Commit, then compare</h3>
+        <p>Choose the row on the real events that you would publish. Then choose what you may write about it. Only after that look at what CMS wrote.</p>
+        <p id="chosen"></p>
+        <p id="claimAsk">With these events alone, I may write:</p>
+        <div class="states" id="claim" role="group" aria-labelledby="claimAsk"></div>
+        <div class="buttons"><button type="button" id="reveal" disabled>Show the published result</button></div>
+        <p id="verdict" aria-live="polite"></p>
+        <div id="answerSources"></div>
+      </section>
+      <section>
+        <h3>4. Explain</h3>
+        <label for="note1">Did your two predictions hold? Name the rows that show it.</label>
+        <textarea id="note1" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <label for="note2">Your table gives two chances for each window. Which one is fair for the row you published, and why? Which one is fair for the best bump you hunted down?</label>
+        <textarea id="note2" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <label for="note3">A friend says: “2.7 sigma means the Higgs is there with a probability of 99.6%.” What is wrong with that? And what would you do next to be sure?</label>
+        <textarea id="note3" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <details>
+          <summary>A hint for the last question</summary>
+          <p>The page starts from “there is only chance” and tells how often you would then see this. It does not tell how probable “only chance” is. The PDG says it in one line: <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf">the p-value is not the probability of the hypothesis</a>. To be sure, think of more events, of other ways a Higgs can decay, and of the other experiment.</p>
+        </details>
+      </section>
+      <section>
+        <h3>5. Hand in</h3>
+        <p>Print the page or save it as a PDF: predictions, table, comparison and your three answers.</p>
+        <div class="buttons"><button type="button" id="print">Print or save as PDF</button><button type="button" id="save" disabled>Table as CSV</button><button type="button" id="again">Start again</button></div>
+        <p class="note" id="kept"></p>
+      </section>
+      <section class="teacher">
+        <details>
+          <summary>For the teacher: goal and marking</summary>
+          <p>The goal: a student can tell a chance counted in a place fixed before from a chance counted where the bump looked best, and does not call a hint a discovery. The PDG calls it <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf">the look-elsewhere effect</a>.</p>
+          <p>Collect the rows without a Higgs from the whole class. We let a program hunt in 1,500 such sets, with every window from 4 to 16 GeV wide: half of the best bumps had more than 2.2 sigma, and about one in four was better than the real one in the CMS window (2.7 sigma). A student by hand may find a little less.</p>
+          <p>A proposal for marking, 2 points each. Not the sigma, that earns nothing:</p>
+          <ul>
+            <li>The first window has a reason that does not come from these events.</li>
+            <li>The predictions are compared with the rows without a Higgs.</li>
+            <li>The claim fits the numbers, and the right one of the two chances is used for each row.</li>
+            <li>A small chance of luck is not turned into a probability of the Higgs, and one way to be sure is named.</li>
+          </ul>
+          <p>Marks and time are our proposal and wait for a trial in a class. A sheet that was emptied says so: its first window reads “seen before”. The page cannot know whether a student looked at the events elsewhere.</p>
+        </details>
+        <details>
+          <summary>What the page does with the events</summary>
+          <p>Data: <a href="https://opendata.cern.ch/record/5200">Higgs candidate events from 2011 and 2012</a>, CMS, CERN Open Data, CC0, unchanged. CMS made them for teaching and says they do not suit a full analysis. Only the events from 104 to 166 GeV are used: below is the tail of the Z, above begin pairs of Z.</p>
+          <p>The background is taken as even over the window and its two strips; CMS computed it from theory and other data. The chance in the window is exact under that assumption. The chance anywhere is played 1,000 times with one width of the window. Whoever also tries many widths, as you did, is fooled a little more often than this column says.</p>
+          <p>CMS fixed its own rules before looking: its analyses of 2012 were done <a href="https://arxiv.org/abs/1207.7235">in a “blind” way</a>. More on why: <a href="https://arxiv.org/abs/physics/0312102">Roodman 2003</a>. <a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="src/task-higgs.js"></script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # Project brief
 
-Status: eight levels built: dropping particles, finding a peak (J/ψ and Z), finding the Higgs, building a collider, pulling a quark, choosing what collides, reading a track, building hadrons. One study task: weigh the Z. Public at https://sergey-morev.github.io/particle-model-lab/. Started from an ideas note of 23 Dec 2026.
+Status: eight levels built: dropping particles, finding a peak (J/ψ and Z), finding the Higgs, building a collider, pulling a quark, choosing what collides, reading a track, building hadrons. Two study tasks: weigh the Z, Higgs or chance. Public at https://sergey-morev.github.io/particle-model-lab/. Started from an ideas note of 23 Dec 2026.
 
 **Goal.** An interactive particle-physics sandbox on open data from accelerator experiments (CERN, Fermilab, KEK and others). A first-year student opens it and says "so that's how it works"; a PhD student finds a level that is hard. Every level names its paper and its dataset.
 
@@ -28,7 +28,7 @@ Levels are for play; a study task asks for work that can be handed in and marked
 
 | Level | What the student hands in | State |
 | --- | --- | --- |
-| Bachelor | A measurement with predictions made first, one thing changed at a time, a comparison with a published value and a named limit | Weigh the Z is built, not yet tried with a class |
+| Bachelor | A measurement with predictions made first, one thing changed at a time, a comparison with a published value and a named limit | Weigh the Z and Higgs or chance are built, neither tried with a class yet |
 | Master's | An analysis that others can rerun, with a budget of uncertainty | Planned |
 | PhD | A research design with a question that can fail; a supervisor checks that it is new | Planned |
 
@@ -54,6 +54,7 @@ Out: event data, cloud chamber, building hadrons, wavefunctions, accounts, analy
 - Pull a quark: a string with 0.89 GeV per fm, three of them meeting at 120°, so the stored energy is exactly tension times the extra distance. It breaks at 1.224 fm, a lattice result for two heavy quarks that we borrow. The start, one proton radius, is our choice, and so the 341 MeV at the break depends on it. The short-range attraction is left out. Atoms other than hydrogen follow the rules of Slater.
 - Smash particles: energies follow from charge per nucleon at the same magnets. The Z curve leaves out photons. Track counts are averages (|η| < 0.5; whole event for e⁺e⁻); the count for p O is our estimate, the pictures for e p, top pairs and muons are sketches. The muon ring is the 10 TeV design of 2024, not a machine; only decay removes muons.
 - Study task, weigh the Z: its own page on the data and the measurement of Find the peak. Predictions are fixed by the first row, the published value opens only after the student commits to a row and an uncertainty, later rows carry a star. The sheet stays in the browser and is handed in as a print or PDF. No accounts, no answer key on the page. Marking and time are a proposal, not tried with a class.
+- Study task, Higgs or chance: the four-lepton events of Find the Higgs from 104 to 166 GeV. The events stay hidden until the student fixes a window. Then the student hunts for the best bump in the real events and in at least three made-up sets with no particle, and commits to a row and a claim before the published result opens. Each row holds two chances: in this window, and anywhere for a window of this width. A sheet that was emptied remembers that the events were seen. What both tasks share (keeping, print, CSV, fresh start) is in `src/ui/sheet.js`.
 - Build a hadron: colour is counted, not simulated: a bag is allowed if quarks minus antiquarks divide by three. The list holds the lowest hadrons with a mass in PDG 2026; the script compares charge and spin of each with the database. Model masses follow arXiv:1408.5877 and are shown only where the paper has a formula; a test compares them with its tables.
 - Read a track: drops follow the restricted energy loss in air (hits below 0.05 MeV), tested against the PDG tables for muons. Lead takes energy by ionization; e⁺ and e⁻ also radiate photon by photon with the high-energy spectrum (PDG eq. 34.29), which we use down to a few MeV. Chamber size, field, momenta and shares of the kinds are our choice, made so that every track can be read: by drops and bend alone the kind comes out right in at least 95% of tracks (a test). Nuclear collisions, muon decay and photon showers are left out.
 - Collider: lengths shrink by γ along the motion only, so for the ring it is the way around, not the diameter. The diameter shrinks for a straight flight through. Linked sliders keep the particle on the ring: it goes as fast as magnets and radiation allow. A loss of 4% per turn is where we say a ring fails; LEP lost about 3%. Rings larger than the Earth are thought experiments.
