@@ -103,6 +103,8 @@ async function dropOne(page, title, anti) {
   assert.equal(await tile.getAttribute("aria-pressed"), "true");
   assert.equal(await page.innerText("#facts h2"), `${name} ${real ? "anti-" : ""}${title}`);
   const facts = Object.fromEntries(await page.locator("#facts dt").evaluateAll((list) => list.map((dt) => [dt.textContent, dt.nextElementSibling.textContent])));
+  // PDG 2026 gives 0.45 eV for the neutrino of the electron only; the page has to say why it stands on all three.
+  assert.equal(/measured with electron antineutrinos.*holds for all three/.test(await page.innerText("#facts")), title.includes("neutrino"), `${title}: where the mass limit comes from`);
   const own = real ? 0 - charge : charge;
   const sign = own < 0 ? "−" : "+";
   assert.deepEqual([facts.Mass, facts.Charge, facts.Spin], [mass, own === 0 ? "0" : Math.abs(own) === 3 ? `${sign}1` : `${sign}${Math.abs(own)}/3`, spin], title);
