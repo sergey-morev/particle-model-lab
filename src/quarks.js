@@ -93,7 +93,7 @@ function stage() {
   if (distance > REST + 1e-3) return "pulling";
   if (half < 1.3 * FM) return "quarks";
   if (half < 2.4 * FM) return "nucleon";
-  if (half < nucleusSize() * 8 * FM) return "nucleus";
+  if (!view.tooSmall(nucleusSize())) return "nucleus";
   return half > cloud / 12 ? "atom" : "empty";
 }
 

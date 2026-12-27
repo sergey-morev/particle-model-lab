@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { PLAYS, recordDrawings } from "./plays.js";
 import { DROP_PLAYS } from "./plays-drop.js";
 import { EVENT_PLAYS } from "./plays-events.js";
+import { MACHINE_PLAYS } from "./plays-machines.js";
 import { TASK_PLAYS } from "./plays-tasks.js";
 import { TRACK_PLAYS } from "./plays-track.js";
 
@@ -133,7 +134,7 @@ describe("pages", { concurrency: 4 }, () => { for (const [screen, options] of Ob
   });
 } });
 
-describe("a reader plays", { concurrency: 4 }, () => { for (const { name, page: file, play } of [...PLAYS, ...DROP_PLAYS, ...EVENT_PLAYS, ...TRACK_PLAYS, ...TASK_PLAYS]) {
+describe("a reader plays", { concurrency: 4 }, () => { for (const { name, page: file, play } of [...PLAYS, ...DROP_PLAYS, ...EVENT_PLAYS, ...TRACK_PLAYS, ...TASK_PLAYS, ...MACHINE_PLAYS]) {
   test(name, { timeout: 60000 }, async () => {
     const context = await browser.newContext(SCREENS.phone);
     const page = await context.newPage();

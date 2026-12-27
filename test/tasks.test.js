@@ -1,17 +1,14 @@
 // The fixed text of the two study tasks with real events. Every number in it stands here once more with the place it comes
 // from: typed from the source, or worked out in this file. A new number on a page has to be added here.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { FOUR_LEPTON_FILES } from "../src/data/four-leptons.js";
 import { FIELD } from "../src/physics/higgs.js";
 import { NEEDED, WIDTHS, anywhere, tryWindow } from "../src/physics/hunt.js";
 import { fourLeptonMasses } from "../src/physics/peak.js";
 import { STEP } from "../src/physics/record.js";
+import { file, links, numbersKnown, saysAll } from "../tools/fixed-text.js";
 
-const file = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
-const main = (name) => file(name).match(/<main[\s\S]*<\/main>/)[0];
-const plain = (html) => html.replace(/<h3[^>]*>\d\. /g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
 const words = (n) => n.toLocaleString("en-US");
 const field = `${FIELD[0]} to ${FIELD[1]} GeV`;
 
@@ -49,16 +46,7 @@ const HIGGS = [
   "its analyses of 2012 were done in a “blind” way.", "Roodman 2003",
 ];
 
-for (const [name, list] of [["task-z.html", Z], ["task-higgs.html", HIGGS]]) {
-  test(`${name}: every number in the text is that of its source`, () => {
-    let text = plain(main(name));
-    for (const phrase of list) {
-      assert.ok(text.includes(phrase), `${name} should say "${phrase}"`);
-      text = text.replace(phrase, "");
-    }
-    assert.equal(text.match(/.{0,40}\d.{0,20}/)?.[0], undefined, "a number that is not listed here");
-  });
-}
+for (const [name, list] of [["task-z.html", Z], ["task-higgs.html", HIGGS]]) test(`${name}: every number in the text is that of its source`, () => numbersKnown(name, list));
 
 // Sentences without a number that would teach the wrong thing if one word turned.
 test("the study tasks explain the events, the errors and the chances the right way round", () => {
@@ -84,12 +72,11 @@ test("the study tasks explain the events, the errors and the chances the right w
       "Whoever also tries many widths, as you did, is fooled a little more often than this column says.", "* written after the published result was shown.",
       "CMS made them for teaching and says they do not suit a full analysis.", // record 5200
     ]],
-  ]) for (const phrase of phrases) assert.ok(plain(main(name)).includes(phrase), `${name} should say "${phrase}"`);
+  ]) saysAll(name, phrases);
 });
 
 test("the links in the study tasks lead to the paper that says it", () => {
   const PDG = "https://pdg.lbl.gov/2026/reviews/rpp2026-rev-statistics.pdf";
-  const links = (name) => [...main(name).matchAll(/<a href="([^"]+)">([\s\S]*?)<\/a>/g)].map(([, to, text]) => [plain(text), to]);
   assert.deepEqual(links("task-z.html"), [
     ["Find the peak", "peak.html"], ["adds such photons back", "https://arxiv.org/abs/2409.13663"], ["to 0.2%, with the help of Z decays", "https://arxiv.org/abs/1206.4071"], ["falls as 1/N", PDG],
     ["events derived from the 2011 lepton data", "https://opendata.cern.ch/record/545"], ["the LEP collider", "https://arxiv.org/abs/hep-ex/0509008"], ["All references", "REFERENCES.csv"],

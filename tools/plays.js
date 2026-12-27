@@ -14,7 +14,7 @@ const title = (page) => page.innerText("#storyTitle");
 // Runs in the page before its own code: notes what is drawn on each canvas since it was last wiped.
 export function recordDrawings() {
   const proto = CanvasRenderingContext2D.prototype;
-  for (const what of ["clearRect", "fillRect", "fillText", "arc", "beginPath", "moveTo", "lineTo", "fill", "stroke"]) {
+  for (const what of ["clearRect", "fillRect", "fillText", "arc", "beginPath", "moveTo", "lineTo", "fill", "stroke", "ellipse"]) {
     const real = proto[what];
     proto[what] = function (...at) {
       if (what === "clearRect") this.canvas.drawn = [];
@@ -30,7 +30,7 @@ export async function drawn(page, id) {
 export const texts = (drawing) => drawing.filter((d) => d.what === "fillText").map((d) => d.at[0]);
 
 // The list of numbers as { name: text }.
-const numbers = (page) => page.locator("#numbers").evaluate((dl) => Object.fromEntries([...dl.querySelectorAll("dt")].map((dt) => [dt.textContent, dt.nextElementSibling.textContent])));
+export const numbers = (page) => page.locator("#numbers").evaluate((dl) => Object.fromEntries([...dl.querySelectorAll("dt")].map((dt) => [dt.textContent, dt.nextElementSibling.textContent])));
 
 async function build(page, quarks, aligned = false) {
   await page.click("#empty");
