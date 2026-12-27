@@ -11,7 +11,7 @@ const MASSES = {
 };
 const COLOURS = { muon: "#1b7f3b", electron: "#0b6fb8" }; // the light theme, as the key of the first level explains them
 
-function rows(file) {
+export function rows(file) {
   const [head, ...lines] = readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8").trim().split(/\r?\n/).map((line) => line.split(","));
   return lines.map((cells) => Object.fromEntries(head.map((name, i) => [name, name === "Type" ? cells[i] : Number(cells[i])])));
 }
@@ -24,8 +24,8 @@ function arrow(row, n, mass) {
 const add = (arrows) => [0, 1, 2, 3].map((i) => arrows.reduce((sum, a) => sum + a[i], 0));
 const massOf = ([E, x, y, z]) => Math.sqrt(E * E - x * x - y * y - z * z);
 
-const numbersIn = (text) => (text.match(/\d[\d,]*\.?\d*/g) ?? []).map((n) => Number(n.replaceAll(",", "")));
-const says = async (page, box, ...phrases) => {
+export const numbersIn = (text) => (text.match(/\d[\d,]*\.?\d*/g) ?? []).map((n) => Number(n.replaceAll(",", "")));
+export const says = async (page, box, ...phrases) => {
   const text = (await page.locator(box).evaluate((el) => el.textContent)).replace(/\s+/g, " "); // folded notes too
   for (const phrase of phrases) assert.ok(text.includes(phrase), `${box} should say "${phrase}"`);
 };
@@ -36,8 +36,8 @@ async function mark(page, from, to) {
 }
 
 // Reads the chart back from its own axes: which bar holds how many events, and which bars are lit.
-async function chart(page) {
-  const all = await drawn(page, "chart");
+export async function chart(page, id = "chart") {
+  const all = await drawn(page, id);
   const labels = all.filter((d) => d.what === "fillText");
   const across = labels.filter((d) => d.at[1] < 38 && /^\d+$/.test(d.at[0])).map((d) => [Number(d.at[0]), d.at[2] - 4]);
   const along = labels.filter((d) => d.at[1] >= 38 && /^[\d.]+$/.test(d.at[0])).map((d) => [Number(d.at[0]), d.at[1]]);
