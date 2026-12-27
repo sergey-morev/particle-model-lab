@@ -8,6 +8,7 @@ import { createRequire } from "node:module";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { PLAYS, recordDrawings } from "./plays.js";
+import { EVENT_PLAYS } from "./plays-events.js";
 
 const require = createRequire(import.meta.url);
 const HOME = "http://127.0.0.1:4173/";
@@ -40,7 +41,7 @@ const set = (control, value) => control.evaluate((el, v) => {
 // What a reader would call broken: words that are no words, a page wider than the screen, an empty picture.
 const look = (page) => page.evaluate((screenWidth) => {
   const found = [];
-  const word = document.body.innerText.match(/\bNaN\b|\bundefined\b|\bInfinity\b|\[object /);
+  const word = document.body.innerText.match(/\bNaN\b|\bundefined\b|\bInfinity\b|\[object |\de[-+]\d/);
   if (word) found.push(`the text says "${word[0]}"`);
   const wide = document.documentElement.scrollWidth - screenWidth; // a phone widens innerWidth to fit the page, so it cannot be trusted
   if (wide > 0) found.push(`the page is ${wide} px too wide`);
@@ -126,7 +127,7 @@ describe("pages", { concurrency: 4 }, () => { for (const [screen, options] of Ob
   });
 } });
 
-describe("a reader plays", { concurrency: 4 }, () => { for (const { name, page: file, play } of PLAYS) {
+describe("a reader plays", { concurrency: 4 }, () => { for (const { name, page: file, play } of [...PLAYS, ...EVENT_PLAYS]) {
   test(name, { timeout: 60000 }, async () => {
     const context = await browser.newContext(SCREENS.phone);
     const page = await context.newPage();

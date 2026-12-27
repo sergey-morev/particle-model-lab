@@ -28,7 +28,7 @@ export const charge = (thirds) => {
   return sign + (n % 3 ? `${n}/3` : n / 3);
 };
 
-export const percent = (p) => `${Number((100 * p).toPrecision(p < 0.01 ? 2 : 3))}%`;
+export const percent = (p) => p > 0 && p < 1e-8 ? `${scientific(100 * p, "").trim()}%` : `${Number((100 * p).toPrecision(p < 0.01 ? 2 : 3))}%`;
 
 const plain = (x) => (x >= 1000 ? Math.round(Number(x.toPrecision(4))).toLocaleString("en-US") : String(Number(x.toPrecision(3))));
 function scientific(x, unit) {
