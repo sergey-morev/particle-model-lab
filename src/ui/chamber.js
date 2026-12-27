@@ -43,7 +43,7 @@ export function createChamber(canvas) {
     const share = !flown || still() ? 1 : Math.min(1, (t - began) / FLIGHT);
     ctx.fillStyle = colour("text");
     const size = Math.max(0.9, scale * 0.08);
-    let front = null;
+    let front = track.before.points[0]; // the first frame can carry a time from before the click
     [track.before, track.after].forEach(({ points, drops }, i) => {
       const done = Math.min(1, Math.max(0, share * 2 - i));
       for (const { x, y, at } of drops) {

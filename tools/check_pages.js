@@ -65,6 +65,9 @@ describe("pages", { concurrency: 4 }, () => { for (const [screen, options] of Ob
     await page.addInitScript(() => {
       Date.now = () => 1;
       crypto.getRandomValues = (list) => list.fill(1);
+      // A frame carries the time when it began, which can lie before the click that asked for it. Here it always does.
+      const next = requestAnimationFrame;
+      window.requestAnimationFrame = (draw) => next((time) => draw(time - 30));
     });
     page.setDefaultTimeout(5000);
     const broken = new Set();
