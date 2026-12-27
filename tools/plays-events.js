@@ -16,13 +16,13 @@ export function rows(file) {
   return lines.map((cells) => Object.fromEntries(head.map((name, i) => [name, name === "Type" ? cells[i] : Number(cells[i])])));
 }
 // Energy and momentum of lepton n in a row; the files of record 545 give angles instead.
-function arrow(row, n, mass) {
+export function arrow(row, n, mass) {
   if (`E${n}` in row) return ["E", "px", "py", "pz"].map((name) => row[name + n]);
   const [pt, eta, phi] = ["pt", "eta", "phi"].map((name) => row[name + n]);
   return [Math.sqrt(pt ** 2 * Math.cosh(eta) ** 2 + mass ** 2), pt * Math.cos(phi), pt * Math.sin(phi), pt * Math.sinh(eta)];
 }
-const add = (arrows) => [0, 1, 2, 3].map((i) => arrows.reduce((sum, a) => sum + a[i], 0));
-const massOf = ([E, x, y, z]) => Math.sqrt(E * E - x * x - y * y - z * z);
+export const add = (arrows) => [0, 1, 2, 3].map((i) => arrows.reduce((sum, a) => sum + a[i], 0));
+export const massOf = ([E, x, y, z]) => Math.sqrt(E * E - x * x - y * y - z * z);
 
 export const numbersIn = (text) => (text.match(/\d[\d,]*\.?\d*/g) ?? []).map((n) => Number(n.replaceAll(",", "")));
 export const says = async (page, box, ...phrases) => {
@@ -30,7 +30,7 @@ export const says = async (page, box, ...phrases) => {
   for (const phrase of phrases) assert.ok(text.includes(phrase), `${box} should say "${phrase}"`);
 };
 const tick = (page, name, value) => page.locator(`[name=${name}][value="${value}"]`).check();
-async function mark(page, from, to) {
+export async function mark(page, from, to) {
   await page.fill("#from", String(from));
   await page.fill("#to", String(to));
 }
@@ -53,7 +53,7 @@ export async function chart(page, id = "chart") {
   return { bars, strips, title: texts(all).at(-1), mass, curve: all.filter((d) => d.what === "lineTo").map(({ at: [x, y] }) => [mass.from(x), count.from(y)]) };
 }
 
-async function checkChart(page, masses, [low, high], width, window) {
+export async function checkChart(page, masses, [low, high], width, window) {
   const { bars, strips } = await chart(page);
   const count = new Map();
   for (const m of masses.filter((m) => m >= low && m < high)) {
