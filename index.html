@@ -23,6 +23,7 @@
         <a href="hadrons.html">Build a hadron</a>
         <a href="task-z.html">Task: weigh the Z</a>
       </nav>
+      <button type="button" class="how" id="howButton">How to play</button>
       <label><input type="checkbox" id="dark"> Dark</label>
     </header>
     <main>
@@ -65,6 +66,32 @@
       </section>
     </main>
     <div id="ghost" hidden></div>
+    <dialog id="how" aria-labelledby="howTitle">
+      <h2 id="howTitle" tabindex="-1" autofocus>How to play</h2>
+      <p>Drop a particle and watch what comes out. You cannot break anything: drop it again, or reload the page to start afresh.</p>
+      <ol>
+        <li><b>Choose a particle.</b> Tap it in the table, or drag it into the detector.</li>
+        <li><b>Drop it again.</b> Many particles decay, and chance picks the moment and the way. The next drop may end differently.</li>
+        <li><b>Drop 100 more.</b> The list compares your shares with the published ones.</li>
+        <li><b>Look closer.</b> Each particle has a picture, its numbers and their sources.</li>
+        <li><b>Try the switches.</b> Antiparticles turns matter into antimatter. Show neutrinos draws what no detector here would see.</li>
+      </ol>
+      <h3>A first experiment</h3>
+      <ol>
+        <li>Switch off Show neutrinos and tap Z.</li>
+        <li>Press Drop again until the Z leaves no track at all. The line under the buttons tells what happened.</li>
+        <li>Guess how often this happens. Then press Drop 100 more a few times and compare your share with the published one.</li>
+      </ol>
+      <h3>Where to go next</h3>
+      <ul>
+        <li><b>To play:</b> <a href="collider.html">Build a collider</a>, <a href="beams.html">Smash particles</a>, <a href="quarks.html">Pull a quark</a>, <a href="hadrons.html">Build a hadron</a>.</li>
+        <li><b>To find something out:</b> <a href="chamber.html">Read a track</a>, then <a href="peak.html">Find the peak</a> and <a href="higgs.html">Find the Higgs</a> in real CMS events.</li>
+        <li><b>For a class:</b> <a href="task-z.html">Weigh the Z</a>, a task to hand in.</li>
+      </ul>
+      <h3>What is real here?</h3>
+      <p>This is a model for learning. Masses, lifetimes and decay odds are published values; jets and the detector are simplified. The notes at the end of each page give the sources and say what we chose ourselves.</p>
+      <form method="dialog" class="buttons"><button>Close</button></form>
+    </dialog>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>

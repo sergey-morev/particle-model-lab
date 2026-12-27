@@ -107,4 +107,7 @@ themeSwitch(() => {
   visual.redraw();
 });
 addEventListener("resize", visual.redraw);
+// The guide opens from the header, and from the other pages and README by the address with ?how.
+$("howButton").addEventListener("click", () => $("how").showModal());
+if (new URLSearchParams(location.search).has("how")) $("how").showModal();
 drawTable();

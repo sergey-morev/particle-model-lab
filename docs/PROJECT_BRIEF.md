@@ -1,6 +1,6 @@
 # Project brief
 
-Status: eight levels built: dropping particles, finding a peak (J/ψ and Z), finding the Higgs, building a collider, pulling a quark, choosing what collides, reading a track, building hadrons. Started from an ideas note of 23 Dec 2026.
+Status: eight levels built: dropping particles, finding a peak (J/ψ and Z), finding the Higgs, building a collider, pulling a quark, choosing what collides, reading a track, building hadrons. One study task: weigh the Z. Public at https://sergey-morev.github.io/particle-model-lab/. Started from an ideas note of 23 Dec 2026.
 
 **Goal.** An interactive particle-physics sandbox on open data from accelerator experiments (CERN, Fermilab, KEK and others). A first-year student opens it and says "so that's how it works"; a PhD student finds a level that is hard. Every level names its paper and its dataset.
 
@@ -21,6 +21,16 @@ Status: eight levels built: dropping particles, finding a peak (J/ψ and Z), fin
 | PhD | The 750 GeV bump: finds it, computes its significance, then adds the next year's data | ATLAS and CMS papers are listed; source of the numbers to choose |
 
 Later candidates: the W mass and R(K), as lessons on how a field corrects itself.
+
+## Study tasks
+
+Levels are for play; a study task asks for work that can be handed in and marked.
+
+| Level | What the student hands in | State |
+| --- | --- | --- |
+| Bachelor | A measurement with predictions made first, one thing changed at a time, a comparison with a published value and a named limit | Weigh the Z is built, not yet tried with a class |
+| Master's | An analysis that others can rerun, with a budget of uncertainty | Planned |
+| PhD | A research design with a question that can fail; a supervisor checks that it is new | Planned |
 
 ## v0.1
 
@@ -76,14 +86,14 @@ Every picture is drawn by this code from data or a formula; figures are never co
 
 No dependencies and no build step. `src/physics` and `src/data` never touch the page, so `node --test` runs them. `src/ui` draws; `canvas.js` and `parts.js` there hold what every drawing and every page shares. `src/data/pdg.js` and `src/data/w.js` are generated.
 
-Each level is a page of its own with one file in `src` (`peak.html` and `src/peak.js`). Levels never import each other; what two of them need goes to `src/ui`, `src/physics` or `src/data`. A test checks these rules. `tools/check_pages.js` finds the pages by itself, opens each on a desktop and a phone screen, presses every button and moves every slider. It runs on every pull request and is the only check that needs a package. It does not judge how a page looks. A new level is a new page, a new file, its physics with tests, its sources, and one line in the menus.
+Each level is a page of its own with one file in `src` (`peak.html` and `src/peak.js`). Levels never import each other; what two of them need goes to `src/ui`, `src/physics` or `src/data`. A test checks these rules. `tools/check_pages.js` finds the pages by itself, opens each on a desktop and a phone screen, presses every button and moves every slider. It runs on every pull request and is the only check that needs a package. It does not judge how a page looks. A new level is a new page, a new file, its physics with tests, its sources, one line in the menus, one in the guide How to play (`index.html`) and one in README.
 
 ## Decided (23 Dec 2026)
 
-- GitHub Pages is switched on when the repository is made public, not before.
+- The repository is public, and GitHub Pages serves the page from `main`.
 - The Higgs level uses the four-lepton events of CMS record 5200, not two photons.
 - The page is light by default, with a dark switch.
 
 ## Open question
 
-- Is quantum mechanics proper (wavefunctions) in scope later?
+- The first level already draws computed clouds of probability. Should quantum mechanics get a level of its own?

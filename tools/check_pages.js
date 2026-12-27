@@ -88,6 +88,7 @@ describe("pages", { concurrency: 4 }, () => { for (const [screen, options] of Ob
     await settle(300);
     const menu = await page.locator("nav a").evaluateAll((links) => links.map((a) => a.getAttribute("href").replace("./", "") || "index.html"));
     assert.deepEqual(menu.sort(), [...PAGES].sort(), "the menu leads to every page");
+    if (name !== "index.html") assert.equal(await page.getByRole("link", { name: "How to play" }).getAttribute("href"), "./?how", "every page leads to the guide");
 
     let used = 0;
     for (const list of await page.locator("main select:visible").all()) {
