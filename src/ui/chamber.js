@@ -1,11 +1,17 @@
 // The drawings of the cloud chamber: the chamber with one track, and the map of drops against momentum.
-import { CHAMBER } from "../data/chamber.js";
+import { CHAMBER, KINDS } from "../data/chamber.js";
+import { density } from "../physics/chamber.js";
 import { colour, prepare, say, still } from "./canvas.js";
 
 const PAINT = { e: "electron", mu: "muon", p: "charged-hadron" };
+// The curves of the map: drops against momentum for each family.
+export const CURVES = [["e", "e", 24], ["mu", "μ", 62], ["p", "p", 330]].map(([id, name, tag]) => ({ id, name, tag, of: (p) => density(p, Object.values(KINDS).find((k) => k.family === id).mass) }));
+
+// A slider for a radius runs evenly in the logarithm: 3 cm to 5 m.
+export const BEND = { read: (s) => 3 * (500 / 3) ** s, write: (r) => Math.log(r / 3) / Math.log(500 / 3) };
 const FLIGHT = 1400; // ms, for the flight shown after the answer
 
-// The track of `now.track`, with the reader's circle through the middle of one half. After the answer the flight is shown.
+// The track of `now.track`, with the reader's circles (reach: one radius or a list) through the middle of one half. After the answer the flight is shown.
 export function createChamber(canvas) {
   let now = null;
   let frame = 0;
@@ -21,7 +27,7 @@ export function createChamber(canvas) {
     ctx.fillStyle = colour("neutrino");
     ctx.fillRect(0, Y(CHAMBER.plate / 2), w, CHAMBER.plate * scale);
     const { track, half, reach, flown } = now;
-    if (reach) { // the reader's circle, turned the way this half bends
+    for (const r of [reach ?? []].flat()) { // turned the way this half bends
       const { x, y, angle } = half.middle;
       const points = half.points;
       const [first, last] = [points[0].angle, points.at(-1).angle];
@@ -29,7 +35,7 @@ export function createChamber(canvas) {
       ctx.strokeStyle = colour("force");
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(X(x - side * reach * Math.sin(angle)), Y(y + side * reach * Math.cos(angle)), reach * scale, 0, 2 * Math.PI);
+      ctx.arc(X(x - side * r * Math.sin(angle)), Y(y + side * r * Math.cos(angle)), r * scale, 0, 2 * Math.PI);
       ctx.globalAlpha = 0.7;
       ctx.stroke();
       ctx.globalAlpha = 1;
@@ -113,10 +119,14 @@ export function createMap(canvas) {
     }
     ctx.restore();
     for (const { name, of, tag } of now.curves) say(ctx, name, X(tag), Y(of(tag)) - 10, "text", "600 12px");
-    for (const { name, p, density, error } of now.points) {
+    for (const { name, p, range, density, error } of now.points) { // range: the momenta that fit, if the reader gave two circles
       const [x, y] = [X(Math.min(TO, Math.max(FROM, p))), Y(Math.min(HIGH, density))];
       ctx.fillStyle = colour("force");
       ctx.fillRect(x - 1, Y(Math.min(HIGH, density + error)), 2, Y(density - error) - Y(Math.min(HIGH, density + error)));
+      if (range) {
+        const [from, to] = range.map((q) => X(Math.min(TO, Math.max(FROM, q))));
+        ctx.fillRect(from, y - 1, to - from, 2);
+      }
       ctx.beginPath();
       ctx.arc(x, y, 5, 0, 7);
       ctx.fill();

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { PLAYS, recordDrawings } from "./plays.js";
 import { DROP_PLAYS } from "./plays-drop.js";
 import { EVENT_PLAYS } from "./plays-events.js";
+import { TRACK_PLAYS } from "./plays-track.js";
 
 const require = createRequire(import.meta.url);
 const HOME = "http://127.0.0.1:4173/";
@@ -128,7 +129,7 @@ describe("pages", { concurrency: 4 }, () => { for (const [screen, options] of Ob
   });
 } });
 
-describe("a reader plays", { concurrency: 4 }, () => { for (const { name, page: file, play } of [...PLAYS, ...DROP_PLAYS, ...EVENT_PLAYS]) {
+describe("a reader plays", { concurrency: 4 }, () => { for (const { name, page: file, play } of [...PLAYS, ...DROP_PLAYS, ...EVENT_PLAYS, ...TRACK_PLAYS]) {
   test(name, { timeout: 60000 }, async () => {
     const context = await browser.newContext(SCREENS.phone);
     const page = await context.newPage();

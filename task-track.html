@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Three tracks · Particle Model Lab</title>
+    <meta name="description" content="A lab task for first-year students: three unknown particles crossed a cloud chamber. Measure the tracks, name the particles, and say what you cannot tell.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M14 14 4 5M14 14l11-6M14 14l2 12' stroke='%230b7261' stroke-width='2'/%3E%3C/svg%3E">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("pml-theme") || "light"; } catch {}</script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Particle Model Lab</h1>
+      <nav>
+        <a href="./">Drop a particle</a>
+        <a href="peak.html">Find the peak</a>
+        <a href="higgs.html">Find the Higgs</a>
+        <a href="collider.html">Build a collider</a>
+        <a href="quarks.html">Pull a quark</a>
+        <a href="beams.html">Smash particles</a>
+        <a href="chamber.html">Read a track</a>
+        <a href="hadrons.html">Build a hadron</a>
+        <a href="task-z.html">Task: weigh the Z</a>
+        <a href="task-higgs.html">Task: Higgs or chance</a>
+        <a href="task-track.html" aria-current="page">Task: three tracks</a>
+      </nav>
+      <a class="how" href="./?how">How to play</a>
+      <label><input type="checkbox" id="dark"> Dark</label>
+    </header>
+    <main class="task">
+      <section>
+        <h2>Task: what crossed the chamber?</h2>
+        <p>Three charged particles flew through a cloud chamber, one after the other. Each left a line of drops and crossed a lead plate. Nobody tells you what they were, and this page will not say “right” or “wrong” until you have named all three.</p>
+        <p class="note">Bachelor, first year. You need p = 0.3 B R, nothing more. About 45 minutes: our guess, not yet tried with a class. If you have never read a track, name one or two in <a href="chamber.html">Read a track</a> first. The tracks are computed by this page; they are not photographs.</p>
+      </section>
+      <section>
+        <h3>1. Predict</h3>
+        <p id="alikeAsk">Two particles with the same amount of charge bend alike in the same field. Then they have the same…</p>
+        <div class="states" id="alike" role="group" aria-labelledby="alikeAsk"></div>
+        <p id="twinAsk">You see one curved track in a chamber without lead. It could be an electron flying up. Could it also be a positron flying down?</p>
+        <div class="states" id="twin" role="group" aria-labelledby="twinAsk"></div>
+        <label for="why">Why do you think so?</label>
+        <textarea id="why" rows="2" maxlength="1500"></textarea><p class="written"></p>
+        <p class="note" id="frozen" hidden>Your predictions are fixed now, because the table has rows. A wrong one costs nothing if you explain it later.</p>
+      </section>
+      <section>
+        <h3>2. Measure three tracks</h3>
+        <p>On each half, find two red circles: the tightest and the widest that still lie on the drops. The space between them is your uncertainty. Then compare the two halves: lead takes energy away, and with less energy a particle bends more. The field points at you, so a positive particle turns clockwise on its way.</p>
+        <div class="setup"><div class="states" id="tracks" role="group" aria-label="Track"></div></div>
+        <p class="note" id="setName"></p>
+        <div class="chart photo"><canvas id="chamber" role="img"></canvas></div>
+        <div class="setup">
+          <div class="states" id="halves" role="group" aria-label="Half of the track"></div>
+          <div class="bends">
+            <label for="tight">Tightest circle that fits <output id="tightText"></output></label>
+            <input type="range" id="tight" min="0" max="1" step="0.002">
+            <label for="wide">Widest circle that fits <output id="wideText"></output></label>
+            <input type="range" id="wide" min="0" max="1" step="0.002">
+          </div>
+        </div>
+        <p id="result" aria-live="polite"></p>
+        <div class="chart"><canvas id="map" role="img" aria-label="Density of drops against momentum, one curve each for electrons, muons and protons, with your measurements as red points."></canvas></div>
+        <p class="note">Your red points: up and down goes the error of counting drops, left and right the space between your two circles. Both halves belong to one particle, so both points belong on one curve.</p>
+        <div class="setup">
+          <div><span id="wayAsk">It flew</span> <div class="states" id="way" role="group" aria-labelledby="wayAsk"></div></div>
+          <div><span id="nameAsk">It was</span> <div class="states" id="name" role="group" aria-labelledby="nameAsk"></div></div>
+        </div>
+        <p class="note">“Cannot tell” is a result too, if your numbers show it.</p>
+        <div class="buttons"><button type="button" id="write" disabled>Write it in the table</button></div>
+        <p class="note" id="writeNote" aria-live="polite"></p>
+        <div class="scroll" role="region" aria-label="Your table" tabindex="0">
+          <table>
+            <thead><tr><th>Track</th><th>Field, T</th><th>Radius above, cm</th><th>Radius below, cm</th><th>Momentum above, MeV</th><th>Momentum below, MeV</th><th>Drops above</th><th>Drops below</th><th>It flew</th><th>It was</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="note" id="empty">No rows yet.</p>
+        <p class="note">Drops: against a fast particle. Momentum: from the middle of your two circles.</p>
+        <div id="dataSources"></div>
+      </section>
+      <section>
+        <h3>3. Commit, then compare</h3>
+        <p>You can change a row until you open the answers. After that the table is closed.</p>
+        <div class="buttons"><button type="button" id="reveal" disabled>Show what they were</button></div>
+        <p id="wait" aria-live="polite"></p>
+        <ol id="verdict" aria-live="polite"></ol>
+        <div id="answerSources"></div>
+      </section>
+      <section>
+        <h3>4. Explain</h3>
+        <label for="note1">Did your two predictions hold? Which track or which part of the map shows it?</label>
+        <textarea id="note1" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <label for="note2">Take the track you were most sure of. Write the chain: what told you the direction, what the charge, and what the kind? Which links would break without the lead plate?</label>
+        <textarea id="note2" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <label for="note3">A friend says: “There is no positron. That track is a slow proton.” Answer with numbers from your table or the map. Then name one thing that could still fool you.</label>
+        <textarea id="note3" rows="3" maxlength="1500"></textarea><p class="written"></p>
+        <details>
+          <summary>A hint for the last question</summary>
+          <p>Find the momentum of a light particle on the map, and go up to the curve of the proton. How many drops would a proton leave there? The real question came up in 1932, when Carl Anderson found positive tracks. Their energy loss, their ionization and their bend showed that they were positrons: <a href="https://arxiv.org/abs/1301.4902">this review</a> has the picture of one that crossed 6 mm of lead. And what if the particle was of a kind that is not on the list? A <a href="https://pdg.lbl.gov/2026/">pion</a> is only a third heavier than a muon.</p>
+        </details>
+      </section>
+      <section>
+        <h3>5. Hand in</h3>
+        <p>Print the page or save it as a PDF: predictions, table, comparison and your three answers.</p>
+        <div class="buttons"><button type="button" id="print">Print or save as PDF</button><button type="button" id="save" disabled>Table as CSV</button><button type="button" id="again">Start again</button></div>
+        <p class="note" id="kept"></p>
+      </section>
+      <section class="teacher">
+        <details>
+          <summary>For the teacher: goal and marking</summary>
+          <p>The goal: a student can say which measurement supports which claim. The bend gives <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-particle-detectors-accel.pdf">momentum</a>, not the particle. The lead gives the direction, and only with the direction does the bend give the charge. Bend and drops together give the mass. And a student can say when the numbers do not decide.</p>
+          <p>A heavy, fast particle loses so little in the lead that its bend changes by only about a tenth. Few eyes see that, so “cannot tell” is often the best answer for its direction, and it should earn full marks if the two ranges overlap.</p>
+          <p>A proposal for marking, 2 points each. Not the number of right names, that earns nothing:</p>
+          <ul>
+            <li>The predictions are compared with a track or with the map.</li>
+            <li>Direction, charge and kind each rest on a named measurement.</li>
+            <li>Direction and name do not go further than the two ranges allow.</li>
+            <li>The slow proton is answered with a number, and one way to be fooled is named.</li>
+          </ul>
+          <p>Marks and time are our proposal and wait for a trial in a class. Every student gets other tracks.</p>
+        </details>
+        <details>
+          <summary>What the page does with the tracks</summary>
+          <p>They come from the same calculation as in <a href="chamber.html">Read a track</a>, and what is left out there is left out here. Drops follow <a href="https://pdg.lbl.gov/2026/reviews/rpp2026-rev-passage-particles-matter.pdf">the Bethe formula</a>, and the number of drops varies by chance. Size, fields, momenta and the choice of kinds are ours: the page takes care that the three tracks are not all alike. Kinds can repeat.</p>
+          <p>Your red circle always runs through the middle of a half, in the true direction there. With a real photograph you would have to find that as well, so your ranges are a little too good.</p>
+          <p><a href="REFERENCES.csv">All references</a></p>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="src/task-track.js"></script>
+  </body>
+</html>
