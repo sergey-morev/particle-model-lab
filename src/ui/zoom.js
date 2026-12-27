@@ -5,6 +5,7 @@ import { colour, prepare, still } from "./canvas.js";
 import { disc, drawBroken, drawWhole, label, smooth } from "./strings.js";
 
 const FM = 1e-15;
+const SPECK = 4; // pixels: a nucleus smaller than this is drawn as a dot of this size
 const PULL_VIEW = 1.2; // half height in fm below which the strings are clear and the quark can be taken
 
 function drawElectrons(ctx, dots, w, h, scale) {
@@ -19,7 +20,7 @@ function drawElectrons(ctx, dots, w, h, scale) {
 
 // From far away the nucleus is a dot, drawn `times` too big.
 function drawSpeck(ctx, w, h, times) {
-  disc(ctx, w / 2, h / 2, 4, colour("charged-hadron"));
+  disc(ctx, w / 2, h / 2, SPECK, colour("charged-hadron"));
   label(ctx, `nucleus, drawn ${times > 1.5 ? `${Number(times.toPrecision(2)).toLocaleString("en-US")} times ` : ""}too big`, w / 2, h / 2 + 22);
 }
 
@@ -65,7 +66,7 @@ export function createZoom(canvas, { onPull, onRelease, onZoom }) {
 
     drawElectrons(ctx, scene.dots, w, h, scale);
     const size = Math.max(...scene.nucleons.map((n) => Math.hypot(n.at[0], n.at[1]))) + NUCLEON;
-    if (size * k < 4) drawSpeck(ctx, w, h, 4 / (size * k));
+    if (size * k < SPECK) drawSpeck(ctx, w, h, SPECK / (size * k));
     else if (!scene.broken) drawNucleons(ctx, at, scene, half / FM);
 
     place = null;
@@ -127,6 +128,8 @@ export function createZoom(canvas, { onPull, onRelease, onZoom }) {
       half = to;
       redraw();
     },
+    // Whether a nucleus of this radius in fm is too small to be drawn as it is.
+    tooSmall: (size) => (size * FM * canvas.clientHeight) / 2 / half < SPECK,
     // Half height in metres that leaves room for both parts after the break.
     roomForTwo: () => Math.max(1.1, (2.15 * canvas.clientHeight) / canvas.clientWidth) * FM,
     redraw,
