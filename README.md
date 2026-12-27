@@ -1,17 +1,36 @@
 # Particle Model Lab
 
-Pick a particle from the Standard Model table, drop it into a detector and watch it live, decay and leave tracks. A sibling of [Space Model Lab](https://github.com/sergey-morev/space-model-lab-v3).
+A particle physics sandbox in the browser. Pick a particle from the Standard Model table, drop it into a detector and watch it live, decay and leave tracks. Then build a collider, pull a quark, or look for the Higgs in real collisions.
 
-Eight levels so far. **Drop a particle**, for first-year students, is a simulation. **Find the peak** gives you real CMS events, 2000 muon pairs from 2010 and 20,000 muon and electron pairs from 2011, and you dig the J/ψ and the Z out of them yourself. **Find the Higgs** gives you 278 real four-lepton events and asks whether chance could have made the bump. **Build a collider** puts speed, mass, ring size and magnets on sliders, linked by physics or free, from a ring of 10 cm to one as wide as Andromeda, and shows how lengths shrink for the particle. **Pull a quark** zooms from an atom to the quarks in its nucleus and lets you stretch the gluon string until it breaks and new particles are born. **Smash particles** lets you choose what collides: protons, protons with antiprotons, electrons with positrons, muons, electrons with protons, lead, or protons with oxygen, and shows what each pair is good for. **Read a track** puts one unknown particle through a cloud chamber with a lead plate: from the bend and the drops you find which way it flew, its charge and what it was, the way the positron was found. **Build a hadron** lets you put quarks in a bag: colour decides which can stay together, the page names the measured particle, and three bars show how little of its mass the quarks bring. There is also a first study task, **Weigh the Z**: predict, measure in the CMS events, commit to an uncertainty, and only then see the published mass. In the first level, tap any particle and you also get its picture: a cloud of probability where physics can compute one, otherwise a plot of real data or of a published formula, labelled as such. All pictures are drawn here, none is copied from a paper. Masses, lifetimes and decay odds are the Particle Data Group's 2026 values, and every drop keeps energy, momentum and charge. Jets and the detector are simplified, and the page says where. What comes next is in the [project brief](docs/PROJECT_BRIEF.md).
+**Open the lab: https://sergey-morev.github.io/particle-model-lab/**
 
-## Run
+New here? [How to play](https://sergey-morev.github.io/particle-model-lab/?how) opens a short guide on the page. There is nothing to install and no account.
+
+## Levels
+
+| Level | What you do | Built on |
+| --- | --- | --- |
+| [Drop a particle](https://sergey-morev.github.io/particle-model-lab/) | Drop any of the 17 particles into a detector and watch it live, decay and leave tracks | Simulation, PDG 2026 |
+| [Build a collider](https://sergey-morev.github.io/particle-model-lab/collider.html) | Set speed, mass, ring and magnets, from a ring of 10 cm to one as wide as Andromeda, and see lengths shrink | Calculation, real rings |
+| [Pull a quark](https://sergey-morev.github.io/particle-model-lab/quarks.html) | Zoom from an atom to the quarks and stretch the gluon string until it breaks | Model, lattice QCD papers |
+| [Smash particles](https://sergey-morev.github.io/particle-model-lab/beams.html) | Choose what collides, from protons to lead and muons, and see what each pair is good for | Published measurements |
+| [Read a track](https://sergey-morev.github.io/particle-model-lab/chamber.html) | Find the direction, charge and kind of an unknown particle in a cloud chamber, the way the positron was found | Simulation |
+| [Build a hadron](https://sergey-morev.github.io/particle-model-lab/hadrons.html) | Put quarks in a bag, see which can stay together and how little of the mass they bring | PDG 2026 and a mass model |
+| [Find the peak](https://sergey-morev.github.io/particle-model-lab/peak.html) | Dig the J/ψ and the Z out of 22,000 lepton pairs | Real CMS events, 2010 and 2011 |
+| [Find the Higgs](https://sergey-morev.github.io/particle-model-lab/higgs.html) | Look for a bump in 278 four-lepton events and ask whether chance could have made it | Real CMS events, 2011 and 2012 |
+
+The first study task is [Weigh the Z](https://sergey-morev.github.io/particle-model-lab/task-z.html), for a bachelor class: predict, measure in the CMS events, commit to an uncertainty, and only then see the published mass. It has not been tried with a class yet.
+
+Masses, lifetimes and decay odds are the Particle Data Group's 2026 values, and every drop keeps energy, momentum and charge. Jets and the detector are simplified, and the page says where. All pictures are drawn here from data or formulas; none is copied from a paper. What comes next is in the [project brief](docs/PROJECT_BRIEF.md). A sibling of [Space Model Lab](https://github.com/sergey-morev/space-model-lab-v3).
+
+## Run it yourself
 
 Node.js 22 or newer. Nothing to install.
 
 ```sh
 node tools/serve.js   # then open http://127.0.0.1:4173/
 node --test           # physics and references
-node --test tools/check_pages.js   # opens every page in Chrome and plays three of them like a student; needs playwright-core
+node --test tools/check_pages.js   # opens every page in Chrome and plays some of them like a student; needs playwright-core
 ```
 
 To rebuild the particle numbers from the PDG database: `pip install pdg==2026.0 && python tools/build_particles.py`.

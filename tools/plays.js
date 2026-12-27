@@ -269,7 +269,32 @@ async function studyTask(page) {
   await verdict(page, 0.05);
 }
 
+async function guide(page) {
+  const box = page.locator("#how");
+  assert.ok(!await box.isVisible(), "the guide waits until it is asked for");
+  await page.click("#howButton");
+  const pages = await box.locator("a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  const menu = await page.locator("nav a:not([aria-current])").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  assert.deepEqual(pages.sort(), menu.sort(), "the guide names every other page");
+  await box.getByRole("button", { name: "Close" }).click();
+  assert.ok(!await box.isVisible(), "the guide closes");
+  await page.goto(new URL("?how", page.url()).href, { waitUntil: "networkidle" });
+  assert.ok(await box.isVisible(), "?how opens the guide");
+  assert.ok(await box.evaluate((el) => el.scrollWidth <= el.clientWidth), "the guide fits the screen");
+  await page.keyboard.press("Escape");
+  // The first experiment, as the guide tells it.
+  await page.getByLabel("Show neutrinos").uncheck();
+  await page.locator("#table button").filter({ hasText: "Z boson" }).click();
+  for (let i = 0; i < 150 && !(await page.innerText("#outcome")).includes("Z → neutrinos"); i++) await page.click("#again");
+  assert.match(await page.innerText("#outcome"), /Z → neutrinos: invisible/, "sooner or later a Z leaves nothing");
+  for (let i = 0; i < 20; i++) await page.click("#hundred");
+  const [, mine, published] = await page.locator("#tally tr", { hasText: "neutrinos: invisible" }).locator("td").allInnerTexts();
+  close(parseFloat(published), 20, 0.1, "published share of invisible Z decays, PDG 2026");
+  close(parseFloat(mine), 20, 4.5, "share in 2,000 drops"); // five standard deviations
+}
+
 export const PLAYS = [
+  { name: "the guide opens, leads everywhere, and its first experiment works", page: "index.html", play: guide },
   { name: "hadrons: what the page says and draws is what PDG and the rules say", page: "hadrons.html", play: hadrons },
   { name: "chamber: direction, bend, momentum and score are right on many tracks", page: "chamber.html", play: chamber },
   { name: "the study task can be done from the first question to the sheet", page: "task-z.html", play: studyTask },
